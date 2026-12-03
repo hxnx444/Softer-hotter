@@ -302,13 +302,14 @@ private fun JournalNavHostScaffold(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: Routes.HOME
 
-    val primaryBottomTabs = listOf(
-        PrimaryTabItem(Routes.HOME, "Home", PixelNavKind.HOME),
-        PrimaryTabItem(Routes.FAITH, "Faith", PixelNavKind.FAITH),
-        PrimaryTabItem(Routes.WELLNESS, "Wellness", PixelNavKind.WELLNESS),
-        PrimaryTabItem(Routes.GROWTH, "Growth", PixelNavKind.GROWTH),
-        PrimaryTabItem(Routes.MIMI, "Mimi", PixelNavKind.MIMI)
-    )
+val primaryBottomTabs = listOf(
+    PrimaryTabItem(Routes.HOME, "Home", PixelNavKind.HOME),
+    PrimaryTabItem(Routes.FAITH, "Faith", PixelNavKind.FAITH),
+    PrimaryTabItem(Routes.WELLNESS, "Wellness", PixelNavKind.WELLNESS),
+    PrimaryTabItem(Routes.GROWTH, "Growth", PixelNavKind.GROWTH),
+    PrimaryTabItem(Routes.HABITS, "Habits", PixelNavKind.GROWTH),
+    PrimaryTabItem(Routes.MIMI, "Mimi", PixelNavKind.MIMI)
+)
 
     val topLevelRouteSet = remember { primaryBottomTabs.map { it.route }.toSet() }
 
@@ -334,12 +335,20 @@ private fun JournalNavHostScaffold(
         else -> null
     }
 
-    fun isTabSelected(tabRoute: String): Boolean = when (tabRoute) {
-        Routes.FAITH -> currentRoute == Routes.FAITH || currentRoute == Routes.SALAH
-        Routes.WELLNESS -> currentRoute == Routes.WELLNESS || currentRoute == Routes.WORKOUT || currentRoute == Routes.SELF_CARE || currentRoute == Routes.HABITS
-        Routes.GROWTH -> currentRoute == Routes.GROWTH || currentRoute == Routes.AI_STUDIO || currentRoute == Routes.LIBRARY || currentRoute == Routes.CHALLENGE || currentRoute == Routes.JOURNAL || currentRoute == Routes.PLANNER
-        else -> currentRoute == tabRoute
-    }
+fun isTabSelected(tabRoute: String): Boolean = when (tabRoute) {
+    Routes.FAITH -> currentRoute == Routes.FAITH || currentRoute == Routes.SALAH
+    Routes.WELLNESS -> currentRoute == Routes.WELLNESS ||
+            currentRoute == Routes.WORKOUT ||
+            currentRoute == Routes.SELF_CARE
+    Routes.HABITS -> currentRoute == Routes.HABITS
+    Routes.GROWTH -> currentRoute == Routes.GROWTH ||
+            currentRoute == Routes.AI_STUDIO ||
+            currentRoute == Routes.LIBRARY ||
+            currentRoute == Routes.CHALLENGE ||
+            currentRoute == Routes.JOURNAL ||
+            currentRoute == Routes.PLANNER
+    else -> currentRoute == tabRoute
+}
 
     fun switchTopLevelTab(route: String) {
         navController.navigate(route) {
