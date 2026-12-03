@@ -30,13 +30,15 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
-@Composable
 fun AiStudioScreen(
     data: SoftHotterAppData,
     viewModel: SoftHotterViewModel,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    initialTab: Int = 0
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by remember {
+        mutableIntStateOf(initialTab.coerceIn(0, 2))
+    }
 
     var editingTopic by remember { mutableStateOf<StudyTopic?>(null) }
     var showAddTopic by remember { mutableStateOf(false) }
