@@ -25,6 +25,10 @@ sealed interface DataUiState {
 
 data class SoftHotterAppData(
     val profile: UserProfile = UserProfile(),
+    val universityProfile: UniversityProfile = UniversityProfile(),
+    val universitySemesters: List<UniversitySemester> = emptyList(),
+    val universitySubjects: List<UniversitySubject> = emptyList(),
+    val universityAssessments: List<UniversityAssessment> = emptyList(),
     val habits: List<Habit> = emptyList(),
     val habitLogs: List<HabitLog> = emptyList(),
     val workoutRoutines: List<WorkoutRoutine> = emptyList(),
