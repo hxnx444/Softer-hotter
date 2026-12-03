@@ -137,3 +137,76 @@ data class Achievement(
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
+@Keep
+@IgnoreExtraProperties
+data class UniversityProfile(
+    @DocumentId val id: String = "",
+    val university: String = "Alexandria University",
+    val faculty: String = "Faculty of Science",
+    val major: String = "Computer Science",
+    val minor: String = "Statistics",
+    val specializationGoal: String = "Computer Science Special",
+    val expectedGraduationYear: Int = 2028,
+
+    // Last reported academic baseline
+    val baselineCgpa: Double = 3.14,
+    val baselineCreditHours: Int = 68,
+    val targetCgpa: Double = 3.33,
+
+    val plannedSemesterCreditHours: Int = 19,
+    val notes: String = "",
+
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class UniversitySemester(
+    @DocumentId val id: String = "",
+    val name: String = "",
+    val academicYear: String = "",
+    val startDate: String = "",
+    val endDate: String = "",
+    val status: String = "CURRENT", // CURRENT, COMPLETED, UPCOMING
+    val notes: String = "",
+    val sortOrder: Int = 0,
+
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class UniversitySubject(
+    @DocumentId val id: String = "",
+    val semesterId: String = "",
+    val name: String = "",
+    val courseCode: String = "",
+    val creditHours: Int = 3,
+    val gradeLetter: String = "",
+    val gradePoints: Double = -1.0,
+    val status: String = "IN_PROGRESS", // IN_PROGRESS, COMPLETED, WITHDRAWN
+    val notes: String = "",
+    val sortOrder: Int = 0,
+
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class UniversityAssessment(
+    @DocumentId val id: String = "",
+    val subjectId: String = "",
+    val title: String = "",
+    val type: String = "ASSIGNMENT", // ASSIGNMENT, QUIZ, MIDTERM, FINAL, PROJECT, OTHER
+    val dueDate: String = "",
+    val totalPoints: Double = 0.0,
+    val earnedPoints: Double = -1.0,
+    val completed: Boolean = false,
+    val notes: String = "",
+
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
