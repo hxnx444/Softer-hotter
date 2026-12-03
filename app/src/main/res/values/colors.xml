@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="warm_ivory">#FFFFF7F6</color>
+    <color name="soft_white">#FFFFFCFC</color>
+    <color name="pale_blush">#FFFCEAEF</color>
+    <color name="dusty_rose">#FFE6A4B4</color>
+    <color name="muted_cherry">#FFC86D85</color>
+    <color name="warm_charcoal">#FF3A2D32</color>
+    <color name="dark_plum_bg">#FF22181C</color>
+</resources>

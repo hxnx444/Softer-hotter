@@ -1,0 +1,717 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasValidTimestamps(data) {
+      return data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function hasImmutableCreatedAt() {
+      return incoming().createdAt == existing().createdAt &&
+             incoming().updatedAt is timestamp &&
+             incoming().updatedAt <= request.time;
+    }
+
+    function optStr(data, key, maxLen) {
+      return !((key) in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function optBool(data, key) {
+      return !((key) in data) || data[key] == null || data[key] is bool;
+    }
+
+    function optNum(data, key) {
+      return !((key) in data) || data[key] == null || data[key] is number;
+    }
+
+    function optIntRange(data, key, minVal, maxVal) {
+      return !((key) in data) || data[key] == null || (data[key] is int && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().size() <= 45 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 500)) &&
+             (!('challengeName' in data) || (data.challengeName is string && data.challengeName.size() <= 100)) &&
+             (!('challengeStartDate' in data) || (data.challengeStartDate is string && data.challengeStartDate.size() <= 20)) &&
+             (!('challengeEndDate' in data) || (data.challengeEndDate is string && data.challengeEndDate.size() <= 20)) &&
+             (!('challengeDurationDays' in data) || (data.challengeDurationDays is int && data.challengeDurationDays >= 1 && data.challengeDurationDays <= 3650)) &&
+             (!('currentChapterId' in data) || (data.currentChapterId is string && data.currentChapterId.size() <= 128)) &&
+             (!('locationName' in data) || (data.locationName is string && data.locationName.size() <= 120)) &&
+             (!('latitude' in data) || data.latitude is number) &&
+             (!('longitude' in data) || data.longitude is number) &&
+             (!('timezoneOffsetHours' in data) || data.timezoneOffsetHours is number) &&
+             (!('calcMethod' in data) || (data.calcMethod is string && data.calcMethod.size() <= 40)) &&
+             (!('asrMethod' in data) || (data.asrMethod is string && data.asrMethod.size() <= 20)) &&
+             (!('adhanSound' in data) || (data.adhanSound is string && data.adhanSound.size() <= 60)) &&
+             (!('customAdhanUri' in data) || (data.customAdhanUri is string && data.customAdhanUri.size() <= 500)) &&
+             (!('themeMode' in data) || (data.themeMode is string && data.themeMode.size() <= 20)) &&
+             (!('mimiTone' in data) || (data.mimiTone is string && data.mimiTone.size() <= 30)) &&
+             (!('studyHoursPerDay' in data) || data.studyHoursPerDay is number) &&
+             (!('studyDaysPerWeek' in data) || (data.studyDaysPerWeek is int && data.studyDaysPerWeek >= 1 && data.studyDaysPerWeek <= 7)) &&
+             (!('initialized' in data) || data.initialized is bool) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidHabit(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             optStr(data, 'description', 400) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+             data.frequency is string && data.frequency.size() >= 1 && data.frequency.size() <= 40 &&
+             optStr(data, 'reminderTime', 20) &&
+             optIntRange(data, 'sortOrder', 0, 1000) &&
+             data.active is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidHabitLog(data) {
+      return data.date is string && data.date.size() == 10 &&
+             data.habitId is string && data.habitId.size() >= 1 && data.habitId.size() <= 128 &&
+             data.completed is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidWorkoutRoutine(data) {
+      return optStr(data, 'code', 20) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             optStr(data, 'focus', 150) &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 300 &&
+             optStr(data, 'notes', 1000) &&
+             data.exercisesJson is string && data.exercisesJson.size() <= 20000 &&
+             optIntRange(data, 'sortOrder', 0, 1000) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidWorkoutScheduleDay(data) {
+      return data.dayOfWeek is int && data.dayOfWeek >= 1 && data.dayOfWeek <= 7 &&
+             optStr(data, 'routineId', 128) &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 100 &&
+             data.restDay is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidWorkoutLog(data) {
+      return data.date is string && data.date.size() == 10 &&
+             optStr(data, 'routineId', 128) &&
+             data.routineTitle is string && data.routineTitle.size() >= 1 && data.routineTitle.size() <= 120 &&
+             optIntRange(data, 'durationMinutes', 0, 300) &&
+             optStr(data, 'energyLevel', 30) &&
+             optStr(data, 'notes', 1000) &&
+             data.completed is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidSelfCareItem(data) {
+      return data.subsection in ['SKINCARE', 'HAIR_CARE', 'BODY_CARE'] &&
+             data.itemType in ['ROUTINE_TASK', 'PRODUCT', 'OBSERVATION'] &&
+             optStr(data, 'period', 40) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             optStr(data, 'instructions', 800) &&
+             optStr(data, 'frequency', 60) &&
+             optStr(data, 'notes', 1000) &&
+             optIntRange(data, 'sortOrder', 0, 1000) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidSelfCareLog(data) {
+      return data.date is string && data.date.size() == 10 &&
+             data.itemId is string && data.itemId.size() >= 1 && data.itemId.size() <= 128 &&
+             data.completed is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidSalahLog(data) {
+      return data.date is string && data.date.size() == 10 &&
+             data.fajr is bool &&
+             data.dhuhr is bool &&
+             data.asr is bool &&
+             data.maghrib is bool &&
+             data.isha is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidAzkarLog(data) {
+      return data.date is string && data.date.size() == 10 &&
+             optStr(data, 'category', 30) &&
+             data.zikrId is string && data.zikrId.size() >= 1 && data.zikrId.size() <= 100 &&
+             data.currentCount is int && data.currentCount >= 0 && data.currentCount <= 1000 &&
+             data.targetCount is int && data.targetCount >= 1 && data.targetCount <= 1000 &&
+             data.completed is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidQuranProgress(data) {
+      return data.dailyPagesGoal is int && data.dailyPagesGoal >= 1 && data.dailyPagesGoal <= 100 &&
+             data.pagesReadToday is int && data.pagesReadToday >= 0 && data.pagesReadToday <= 604 &&
+             data.totalPagesRead is int && data.totalPagesRead >= 0 && data.totalPagesRead <= 100000 &&
+             data.currentSurah is string && data.currentSurah.size() >= 1 && data.currentSurah.size() <= 80 &&
+             data.currentAyah is int && data.currentAyah >= 1 && data.currentAyah <= 300 &&
+             data.currentJuz is int && data.currentJuz >= 1 && data.currentJuz <= 30 &&
+             optStr(data, 'lastReadDate', 20) &&
+             optIntRange(data, 'completedDaysCount', 0, 10000) &&
+             optStr(data, 'notes', 1000) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidPlannerTask(data) {
+      return data.weekStartDate is string && data.weekStartDate.size() == 10 &&
+             data.dayIndex is int && data.dayIndex >= 0 && data.dayIndex <= 6 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 240 &&
+             data.completed is bool &&
+             optBool(data, 'priority') &&
+             optStr(data, 'source', 40) &&
+             optIntRange(data, 'sortOrder', 0, 1000) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidWeekNote(data) {
+      return data.weekStartDate is string && data.weekStartDate.size() == 10 &&
+             data.content is string && data.content.size() <= 5000 &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidMimiCheckIn(data) {
+      return data.date is string && data.date.size() == 10 &&
+             data.mood is string && data.mood.size() >= 1 && data.mood.size() <= 30 &&
+             data.energy is string && data.energy.size() >= 1 && data.energy.size() <= 30 &&
+             data.preferredDayType is string && data.preferredDayType.size() >= 1 && data.preferredDayType.size() <= 30 &&
+             optStr(data, 'importantPlans', 1500) &&
+             optStr(data, 'deadlines', 1000) &&
+             optStr(data, 'notes', 1500) &&
+             optStr(data, 'planJson', 20000) &&
+             optStr(data, 'mimiMessage', 1500) &&
+             optIntRange(data, 'acceptedCount', 0, 1000) &&
+             optIntRange(data, 'rejectedCount', 0, 1000) &&
+             optStr(data, 'wentWell', 1500) &&
+             optStr(data, 'difficult', 1500) &&
+             optStr(data, 'accomplished', 1500) &&
+             optStr(data, 'improveTomorrow', 1500) &&
+             optStr(data, 'dailyIntention', 500) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidMimiPreferences(data) {
+      return optBool(data, 'allowHabits') &&
+             optBool(data, 'allowWorkouts') &&
+             optBool(data, 'allowSelfCare') &&
+             optBool(data, 'allowSalah') &&
+             optBool(data, 'allowPlanner') &&
+             optBool(data, 'allowStudy') &&
+             optBool(data, 'allowChallenge') &&
+             optBool(data, 'allowJournal') &&
+             optBool(data, 'allowGoals') &&
+             optBool(data, 'dailyFeaturesEnabled') &&
+             optBool(data, 'morningCheckInEnabled') &&
+             optBool(data, 'eveningReflectionEnabled') &&
+             optBool(data, 'weeklySummaryEnabled') &&
+             optBool(data, 'gentleRemindersEnabled') &&
+             optIntRange(data, 'morningReminderHour', 0, 23) &&
+             optIntRange(data, 'morningReminderMinute', 0, 59) &&
+             optIntRange(data, 'eveningReminderHour', 0, 23) &&
+             optIntRange(data, 'eveningReminderMinute', 0, 59) &&
+             optStr(data, 'preferredResponseLength', 20) &&
+             optStr(data, 'activeMode', 30) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidMimiMemory(data) {
+      return data.category in ['PREFERENCE', 'GOAL', 'PROJECT', 'STYLE', 'PLAN'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 500 &&
+             data.source in ['USER', 'MIMI_SUGGESTED'] &&
+             data.approved is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidMimiThread(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.mode in ['BESTIE', 'LIFE_COACH', 'STUDY_BUDDY', 'WELLNESS', 'PLANNER', 'REFLECTION'] &&
+             optStr(data, 'preview', 240) &&
+             data.messagesJson is string && data.messagesJson.size() <= 200000 &&
+             data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 500 &&
+             optNum(data, 'lastMessageAtMs') &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidJournalEntry(data) {
+      return data.date is string && data.date.size() == 10 &&
+             data.entryType in ['DAILY', 'GRATITUDE', 'BRAIN_DUMP', 'MONTHLY_REFLECTION'] &&
+             optStr(data, 'title', 160) &&
+             data.content is string && data.content.size() <= 15000 &&
+             optStr(data, 'mood', 40) &&
+             optStr(data, 'highlights', 1500) &&
+             optStr(data, 'photoUri', 600) &&
+             optStr(data, 'gratitudeOne', 400) &&
+             optStr(data, 'gratitudeTwo', 400) &&
+             optStr(data, 'gratitudeThree', 400) &&
+             optStr(data, 'bestMoments', 1500) &&
+             optStr(data, 'difficultMoments', 1500) &&
+             optStr(data, 'lessonsLearned', 1500) &&
+             optStr(data, 'achievements', 1500) &&
+             optStr(data, 'improvements', 1500) &&
+             optStr(data, 'nextMonthGoals', 1500) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidWeeklyReset(data) {
+      return data.weekStartDate is string && data.weekStartDate.size() == 10 &&
+             optStr(data, 'wentWell', 1500) &&
+             optStr(data, 'accomplished', 1500) &&
+             optStr(data, 'habitsMaintained', 1500) &&
+             optStr(data, 'difficult', 1500) &&
+             optStr(data, 'improve', 1500) &&
+             optStr(data, 'priorityOne', 240) &&
+             optStr(data, 'priorityTwo', 240) &&
+             optStr(data, 'priorityThree', 240) &&
+             optStr(data, 'deadlines', 1000) &&
+             optStr(data, 'appointments', 1000) &&
+             optStr(data, 'studyGoals', 1000) &&
+             optStr(data, 'workoutPlans', 1000) &&
+             optStr(data, 'selfCarePriorities', 1000) &&
+             optStr(data, 'personalGoals', 1000) &&
+             optStr(data, 'mimiSuggestion', 4000) &&
+             optBool(data, 'syncedToPlanner') &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidQuickCapture(data) {
+      return data.content is string && data.content.size() >= 1 && data.content.size() <= 2000 &&
+             data.captureType is string && data.captureType.size() >= 1 && data.captureType.size() <= 40 &&
+             optStr(data, 'suggestedDestination', 60) &&
+             data.status in ['INBOX', 'MOVED', 'ARCHIVED'] &&
+             optStr(data, 'linkedRecordId', 128) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidVisionItem(data) {
+      return data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.itemType in ['GOAL', 'AFFIRMATION', 'IMAGE', 'NOTE'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+             optStr(data, 'body', 1000) &&
+             optStr(data, 'imageUri', 600) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidLibraryItem(data) {
+      return data.kind in ['BOOK', 'RESOURCE'] &&
+             data.status is string && data.status.size() >= 1 && data.status.size() <= 40 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             optStr(data, 'authorOrSource', 160) &&
+             optStr(data, 'category', 60) &&
+             optStr(data, 'resourceType', 40) &&
+             optStr(data, 'link', 600) &&
+             data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+             optStr(data, 'quotes', 3000) &&
+             optStr(data, 'notes', 4000) &&
+             optStr(data, 'review', 2000) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidMoneyTransaction(data) {
+      return data.kind in ['INCOME', 'EXPENSE', 'SAVING'] &&
+             data.amount is number && data.amount >= 0 && data.amount <= 100000000 &&
+             data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 10 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             optStr(data, 'note', 400) &&
+             data.date is string && data.date.size() == 10 &&
+             data.monthKey is string && data.monthKey.size() == 7 &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidSavingsGoal(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.targetAmount is number && data.targetAmount >= 0 &&
+             data.currentAmount is number && data.currentAmount >= 0 &&
+             optNum(data, 'monthlyBudgetLimit') &&
+             data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 10 &&
+             optStr(data, 'deadline', 30) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidStudyTopic(data) {
+      return data.stageNumber is int && data.stageNumber >= 1 && data.stageNumber <= 20 &&
+             data.stageTitle is string && data.stageTitle.size() >= 1 && data.stageTitle.size() <= 120 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             optStr(data, 'subtopics', 600) &&
+             optStr(data, 'courseOrResource', 300) &&
+             data.phase in ['LEARN', 'BUILD', 'UNDERSTAND', 'IMPROVE'] &&
+             optNum(data, 'hoursLogged') &&
+             optStr(data, 'deadline', 30) &&
+             optStr(data, 'notes', 3000) &&
+             data.completed is bool &&
+             optIntRange(data, 'sortOrder', 0, 1000) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidStudyLog(data) {
+      return data.date is string && data.date.size() == 10 &&
+             data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 160 &&
+             data.hours is number && data.hours >= 0 && data.hours <= 24 &&
+             optStr(data, 'notes', 1500) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidPortfolioProject(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+             optStr(data, 'description', 1500) &&
+             optStr(data, 'technologies', 400) &&
+             optStr(data, 'skills', 400) &&
+             data.stage in ['IDEA', 'RESEARCH', 'PLANNING', 'DEVELOPMENT', 'TESTING', 'DEPLOYMENT', 'COMPLETED'] &&
+             optStr(data, 'tasks', 2000) &&
+             optStr(data, 'milestones', 2000) &&
+             optStr(data, 'githubLink', 400) &&
+             optStr(data, 'docLink', 400) &&
+             optStr(data, 'demoLink', 400) &&
+             optStr(data, 'notes', 3000) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidMilestone(data) {
+      return data.timeframe is string && data.timeframe.size() >= 1 && data.timeframe.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             optStr(data, 'details', 1500) &&
+             data.completed is bool &&
+             optIntRange(data, 'sortOrder', 0, 1000) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidAuraItem(data) {
+      return data.section in [
+               'BUSINESS_IDEA', 'MARKET_RESEARCH', 'CUSTOMER_PROBLEM',
+               'PRODUCT', 'MARKETING_EXPERIMENT', 'AUTOMATION_WORKFLOW',
+               'CUSTOMER_FEEDBACK', 'MILESTONE'
+             ] &&
+             data.validationStage in ['IDEA', 'ASSUMPTION', 'EXPERIMENT', 'VALIDATED'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+             optStr(data, 'details', 3000) &&
+             optStr(data, 'targetMarket', 120) &&
+             optBool(data, 'requiresApproval') &&
+             optBool(data, 'approvedByHuman') &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidAuraFinance(data) {
+      return data.kind in ['REVENUE', 'EXPENSE'] &&
+             data.amount is number && data.amount >= 0 && data.amount <= 100000000 &&
+             data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 10 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 240 &&
+             data.date is string && data.date.size() == 10 &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidChapter(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.chapterType is string && data.chapterType.size() >= 1 && data.chapterType.size() <= 40 &&
+             data.startDate is string && data.startDate.size() == 10 &&
+             optStr(data, 'endDate', 20) &&
+             data.status in ['ACTIVE', 'COMPLETED'] &&
+             optStr(data, 'summary', 1500) &&
+             optStr(data, 'reflectionJson', 10000) &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidAchievement(data) {
+      return data.badgeKey is string && data.badgeKey.size() >= 1 && data.badgeKey.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             optStr(data, 'description', 400) &&
+             optStr(data, 'category', 60) &&
+             data.unlockedDate is string && data.unlockedDate.size() == 10 &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       hasImmutableCreatedAt() &&
+                       isValidUserProfile(incoming());
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /habits/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidHabit(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidHabit(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /habitLogs/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidHabitLog(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidHabitLog(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /workoutRoutines/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidWorkoutRoutine(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidWorkoutRoutine(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /workoutSchedule/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidWorkoutScheduleDay(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidWorkoutScheduleDay(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /workoutLogs/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidWorkoutLog(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidWorkoutLog(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /selfCareItems/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidSelfCareItem(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidSelfCareItem(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /selfCareLogs/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidSelfCareLog(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidSelfCareLog(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /salahLogs/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidSalahLog(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidSalahLog(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /azkarLogs/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidAzkarLog(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidAzkarLog(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /quranProgress/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidQuranProgress(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidQuranProgress(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /plannerTasks/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidPlannerTask(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidPlannerTask(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /weekNotes/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidWeekNote(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidWeekNote(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /mimiCheckIns/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidMimiCheckIn(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidMimiCheckIn(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /mimiSettings/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidMimiPreferences(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidMimiPreferences(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /mimiMemories/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidMimiMemory(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidMimiMemory(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /mimiThreads/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidMimiThread(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidMimiThread(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /journalEntries/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidJournalEntry(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidJournalEntry(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /weeklyResets/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidWeeklyReset(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidWeeklyReset(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /quickCaptures/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidQuickCapture(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidQuickCapture(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /visionItems/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidVisionItem(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidVisionItem(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /libraryItems/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidLibraryItem(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidLibraryItem(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /moneyTransactions/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidMoneyTransaction(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidMoneyTransaction(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /savingsGoals/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidSavingsGoal(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidSavingsGoal(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /studyTopics/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidStudyTopic(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidStudyTopic(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /studyLogs/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidStudyLog(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidStudyLog(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /portfolioProjects/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidPortfolioProject(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidPortfolioProject(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /careerMilestones/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidMilestone(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidMilestone(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /auraItems/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidAuraItem(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidAuraItem(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /auraRoadmap/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidMilestone(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidMilestone(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /auraFinances/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidAuraFinance(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidAuraFinance(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /chapters/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidChapter(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidChapter(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /achievements/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidAchievement(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) && hasImmutableCreatedAt() && isValidAchievement(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+    }
+  }
+}

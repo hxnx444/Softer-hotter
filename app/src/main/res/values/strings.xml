@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Soft &amp; Hotter</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="notification_channel_adhan_name">Adhan Prayer Calls</string>
+    <string name="notification_channel_adhan_desc">Prayer time alerts with selected Adhan audio</string>
+    <string name="notification_channel_azkar_name">Azkar Reminders</string>
+    <string name="notification_channel_azkar_desc">Gentle morning and evening Azkar reminders</string>
+    <string name="notification_channel_habits_name">Habit &amp; Journal Reminders</string>
+    <string name="notification_channel_habits_desc">Daily gentle routine reminders</string>
+    <string name="notification_channel_mimi_name">Mimi Gentle Check-Ins</string>
+    <string name="notification_channel_mimi_desc">Soft morning intention and evening reflection nudges from Mimi</string>
+</resources>

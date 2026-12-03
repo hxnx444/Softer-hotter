@@ -1,0 +1,1328 @@
+# SOFT & HOTTER
+## Complete App Specification & Master Build Prompt
+
+You are an expert product designer, UI/UX designer, full-stack developer, and AI application architect.
+
+Your task is to design and build a functional, personalized life-management application called **Soft & Hotter**.
+
+Do not create a generic productivity dashboard. Create a beautiful, cohesive, feminine digital journal that feels like a personal space: somewhere I can organize my life, build healthy routines, strengthen my faith, take care of myself, study, develop my career, and eventually build my business.
+
+The app should feel like a combination of a cute digital planner, a personal journal, and an intelligent life assistant.
+
+I want a real, usable application, not just a visual prototype.
+
+---
+
+# 1. IMPORTANT BUILDING INSTRUCTIONS
+
+Before building:
+
+- Understand the complete specification.
+- Organize the app into logical components and reusable sections.
+- Prioritize functionality, navigation, data persistence, and a consistent design system.
+- Do not omit features simply because the specification is extensive.
+- Do not replace requested functionality with decorative buttons or fake interactions.
+- Do not generate placeholder statistics or pretend that features work when they do not.
+- Make every major section accessible and usable.
+- Keep all user-created information editable.
+- Save user data persistently.
+- Ensure the interface works on both mobile and desktop.
+- Use a responsive layout that feels especially good on a phone.
+
+**Build progressively.**
+
+Start with the core application and its navigation, design system, dashboard, and data structure. Then implement the individual modules and advanced integrations.
+
+Do not sacrifice the core application to create too many unfinished features.
+
+If a requested feature requires an external service, API, permission, or native Android capability, explain the limitation clearly and implement the best genuinely functional alternative available.
+
+Do not claim that a feature works unless it actually works.
+
+---
+
+# 2. PRODUCT IDENTITY
+
+App name: Soft & Hotter
+
+The application has four connected identities:
+
+### Soft & Hotter
+My personal life-management space:
+- Daily routines
+- Health and fitness
+- Self-care
+- Faith
+- Planning
+- Personal growth
+- Journaling
+
+### Mimi
+My intelligent personal assistant:
+- Daily check-ins
+- Personalized planning
+- Habit support
+- Weekly reflections
+- Organization
+- Gentle accountability
+
+### AI Studio
+My technical learning and career development space:
+- AI engineering
+- Machine learning
+- Deep learning
+- NLP and LLMs
+- AI agents
+- Software engineering
+- Projects and portfolio
+
+### AURA Business Lab
+My long-term business development space:
+- Digital products
+- Market research
+- Product development
+- Business experiments
+- Automation
+- AI-powered business systems
+
+These identities should feel like parts of one application, not four unrelated products.
+
+---
+
+# 3. VISUAL DESIGN AND AESTHETIC
+
+This is extremely important.
+
+I want a cute, feminine, Pinterest-inspired digital journal aesthetic.
+
+The design should feel:
+- Soft
+- Pretty
+- Minimal
+- Organized
+- Warm
+- Calm
+- Elegant
+- Slightly playful
+
+### Color palette
+
+Use a cohesive palette:
+
+- Warm ivory: #FFF5F5
+- Soft white: #FFFCFC
+- Pale blush: #FCE8ED
+- Baby pink: #F8DDE5
+- Rose pink: #E9A0B2
+- Muted cherry: #D9859D
+- Warm charcoal for readable text
+- Very subtle peach and lavender accents
+
+### UI elements
+
+Use:
+- Rounded cards
+- Delicate borders
+- Soft shadows
+- Generous whitespace
+- Small decorative bows, flowers, and hearts
+- Rounded buttons
+- Cute but readable typography
+- Clean icons
+- Beautiful progress indicators
+- Minimal illustrations where appropriate
+
+Use handwritten fonts sparingly for decorative headings only.
+
+### Avoid
+
+- Harry Potter aesthetics
+- Dark academia
+- Gothic styling
+- Dark brown or burgundy backgrounds
+- Heavy gold accents
+- Excessive sparkles
+- Overly complicated gradients
+- Generic corporate dashboards
+- Childish cartoon interfaces
+- Excessive decoration
+
+The application should look like a beautiful personal digital journal, not a fantasy game.
+
+Maintain visual consistency across every screen.
+
+---
+
+# 4. MAIN NAVIGATION
+
+Create the following main sections:
+
+1. Home
+2. Habits
+3. Workout
+4. Self-Care
+5. Salah
+6. Planner
+7. AI Studio
+8. Settings
+
+Mimi should be accessible from the Home screen and have its own dedicated space.
+
+Additional sections should be accessible through appropriate navigation without overcrowding the main menu:
+
+- Personal Journal
+- Weekly Reset
+- Quick Capture
+- Vision Board
+- Personal Library
+- Money Tracker
+- Achievements
+- Progress Calendar
+- AURA Business Lab
+- Beyond 75
+
+Navigation should be intuitive and consistent.
+
+---
+
+# 5. HOME DASHBOARD
+
+Create a personalized dashboard that changes according to the time of day.
+
+Include:
+
+### Header
+- Greeting based on time of day
+- Current date
+- Current challenge day
+- Profile/settings access
+
+### Challenge overview
+Display:
+- Current challenge name
+- Current day
+- Total challenge duration
+- Progress percentage
+- Days remaining
+
+### Daily overview
+Show:
+- Today's habits
+- Salah progress
+- Workout schedule
+- Self-care tasks
+- Study priorities
+- Planner tasks
+
+### Prayer overview
+Display:
+- Next prayer
+- Prayer time
+- Countdown
+- Daily prayer progress
+
+### Today's priorities
+Show the most important tasks for the day.
+
+### Mimi's message
+Display a short personalized message based on my current mood, energy, plans, and progress.
+
+Keep the dashboard clean and uncluttered.
+
+---
+
+# 6. THE 75-DAY CHALLENGE
+
+Create an editable 75-day personal challenge.
+
+Initial configuration:
+
+- Start date: December 2, 2026
+- End date: February 14, 2027
+- Duration: 75 days
+
+The dates must be editable in settings.
+
+Track progress across:
+- Habits
+- Workouts
+- Salah
+- Self-care
+- Study
+- Personal growth
+- Journal entries
+
+The challenge should encourage consistency without making perfection necessary.
+
+Do not punish missed days or automatically reset progress.
+
+Use actual recorded data to calculate progress.
+
+---
+
+# 7. HABITS
+
+Create a fully customizable habit tracker.
+
+Users should be able to:
+
+- Add habits
+- Edit habits
+- Delete habits
+- Choose categories
+- Add descriptions
+- Set frequencies
+- Set reminders
+- Track daily completion
+- View streaks
+- View weekly progress
+- View monthly progress
+- Review historical records
+
+Default categories:
+
+- Health
+- Faith
+- Study
+- Personal Growth
+- Lifestyle
+
+Allow custom categories.
+
+Habits should be easy to add, modify, and reorganize.
+
+---
+
+# 8. WORKOUT
+
+Create three distinct workout sections.
+
+## Workout A: Glutes + Core + Calves
+
+Initial exercises:
+
+1. Glute bridges
+2. Seated band abductions
+3. Heel slides
+4. Dead bugs
+5. Seated calf raises
+
+## Workout B: Arms + Core
+
+Initial exercises:
+
+1. Seated dumbbell curls
+2. Seated shoulder raises
+3. Triceps extensions
+4. Supported kickbacks
+5. Gentle core exercises
+
+## Workout C: Schedule & Progress
+
+Initial weekly schedule:
+
+- Monday: Workout A
+- Thursday: Workout A
+- Saturday: Workout B
+
+Allow rest days and optional gentle movement days.
+
+### Workout customization
+
+Everything must be editable.
+
+Allow me to:
+- Add exercises
+- Remove exercises
+- Replace exercises
+- Reorder exercises
+- Edit sets
+- Edit repetitions
+- Add notes
+- Change workout duration
+- Change workout days
+- Create additional workout routines
+
+Track:
+- Completed workouts
+- Workout history
+- Weekly consistency
+- Monthly progress
+- Personal notes
+
+Never automatically increase workout intensity.
+
+Allow me to adjust the workout based on my energy and recovery.
+
+---
+
+# 9. SELF-CARE
+
+Create a dedicated Self-Care section with three subsections.
+
+## A. Skincare
+
+Include:
+- Morning routine
+- Evening routine
+- Weekly skincare tasks
+- Product collection
+- Product usage instructions
+- Product frequency
+- Routine completion tracker
+- Skin observations
+- Notes
+
+Allow complete customization of products and routines.
+
+## B. Hair Care
+
+Include:
+- Hair wash days
+- Shampoo
+- Conditioner
+- Hair masks
+- Oiling
+- Treatments
+- Weekly hair-care tasks
+- Product collection
+- Hair observations
+
+## C. Body & Personal Care
+
+Include:
+- Shower routine
+- Body moisturizing
+- Exfoliation
+- Hygiene
+- Personal grooming
+- Weekly care tasks
+- Product collection
+
+Every routine must be editable.
+
+Do not force a preset routine.
+
+---
+
+# 10. SALAH, ADHAN & AZKAR
+
+Create a dedicated Islamic lifestyle section.
+
+Default location: Alexandria, Egypt.
+
+### Prayer times
+
+Display:
+
+- Fajr
+- Dhuhr
+- Asr
+- Maghrib
+- Isha
+
+Use a reliable prayer-time calculation source.
+
+Include:
+- Location settings
+- Prayer calculation method
+- Prayer time adjustments if needed
+- Next prayer
+- Countdown
+- Daily prayer overview
+
+Prayer times should update according to the selected location and date.
+
+### Prayer tracker
+
+Allow me to mark each prayer as completed.
+
+Include:
+- Daily tracking
+- Weekly progress
+- Monthly history
+- Historical records
+
+### Adhan notifications
+
+I want actual Adhan audio notifications, not merely text saying that it is time to pray.
+
+Include:
+- Individual prayer notification toggles
+- Adhan audio options
+- Notification permissions
+- Sound settings
+- Notification scheduling
+- Background notification support where technically possible
+
+Handle device permissions and background restrictions properly.
+
+If actual Adhan audio requires native Android functionality or another integration that the current platform cannot support, explain this honestly and provide the best working alternative.
+
+Do not pretend a text notification is an Adhan.
+
+### Azkar
+
+Include:
+
+- Morning Azkar
+- Evening Azkar
+- After-prayer Azkar
+
+Each entry should contain:
+- Arabic text
+- English translation
+- Authentic reference where available
+- Repetition count
+- Interactive counter
+- Completion tracking
+
+Allow optional reminders.
+
+Make the Arabic text readable and properly displayed right-to-left.
+
+---
+
+# 11. WEEKLY PLANNER
+
+Create a beautiful weekly planner inspired by the uploaded reference image.
+
+The layout is important.
+
+I want a printable-style weekly planner with a centered heading:
+
+WEEKLY PLANNER
+
+Use a two-column, four-row grid:
+
+| Monday | Tuesday |
+| Wednesday | Thursday |
+| Friday | Saturday |
+| Sunday | Notes |
+
+Each day should contain:
+- Weekday name
+- Date
+- Spacious task area
+- Multiple editable task entries
+
+The Notes section should be available for free writing.
+
+### Functionality
+
+Allow me to:
+- Navigate between weeks
+- Add tasks
+- Edit tasks
+- Delete tasks
+- Mark tasks completed
+- Add notes
+- Review previous weeks
+
+Automatically save changes.
+
+The planner should retain historical weeks.
+
+Use the same two-column grid on mobile, adapting the spacing rather than replacing it with a completely different hourly calendar.
+
+### Visual style
+
+- Warm ivory background
+- White or pale pink sections
+- Thin delicate borders
+- Dusty-pink details
+- Spacious writing areas
+- Minimal shadows
+- No unnecessary decorations
+
+Keep the result close to the uploaded reference image.
+
+---
+
+# 12. PROGRESS CALENDAR
+
+Create a monthly progress calendar.
+
+Allow me to track:
+
+- Habits
+- Workouts
+- Salah
+- Self-care
+- Study
+- Journal activity
+
+Each date should show a simple visual indication of recorded progress.
+
+When selecting a date, display a daily summary:
+
+- Completed habits
+- Incomplete habits
+- Workout activity
+- Prayer progress
+- Self-care completion
+- Study activity
+- Mood and energy
+- Notes
+- Daily completion percentage
+
+Include:
+- Weekly statistics
+- Monthly statistics
+- Overall challenge statistics
+
+Use actual saved records.
+
+Do not invent historical data.
+
+---
+
+# 13. MIMI: MY PERSONAL AI ASSISTANT
+
+Mimi should be a genuinely useful AI assistant, not a decorative chatbot.
+
+If AI integration is available, connect it to an actual AI model.
+
+Mimi should use relevant information from my application to help organize my day.
+
+### Morning check-in
+
+Allow me to select my mood:
+
+- Happy
+- Calm
+- Motivated
+- Anxious
+- Stressed
+- Sad
+- Tired
+- Overwhelmed
+
+Allow me to select my energy:
+
+- Very low
+- Low
+- Medium
+- High
+
+Also allow:
+- Important plans
+- Deadlines
+- Optional notes
+- Preferred day type
+
+Preferred day types:
+- Gentle
+- Balanced
+- Productive
+
+### Personalized daily planning
+
+Mimi should consider:
+
+- Current habits
+- Workout schedule
+- Self-care routines
+- Salah and Azkar
+- Study plans
+- University deadlines
+- Weekly goals
+- Incomplete tasks
+- Mood
+- Energy
+- Previous check-ins
+
+Generate an editable daily plan with:
+
+1. Must Do
+2. Self-Care
+3. Workout / Movement
+4. Salah & Azkar
+5. Study / Productivity
+6. Optional Extras
+
+### Energy-aware planning
+
+Very low energy:
+- Prioritize essentials.
+- Reduce unnecessary tasks.
+- Suggest gentle activities.
+- Avoid overwhelming schedules.
+
+Low energy:
+- Create a lighter plan.
+- Prioritize important tasks.
+- Include rest.
+
+Medium energy:
+- Create a balanced plan.
+
+High energy:
+- Help prioritize important goals.
+- Include optional extra tasks.
+
+Never automatically change my routines or permanently modify my schedule without approval.
+
+### Evening reflection
+
+Allow Mimi to help me reflect:
+
+- What went well?
+- What was difficult?
+- What did I accomplish?
+- What should I improve tomorrow?
+
+Save previous check-ins and reflections.
+
+### Learning and adaptation
+
+Mimi should gradually learn from:
+- Suggestions I accept
+- Suggestions I reject
+- My routines
+- My preferences
+- My energy patterns
+
+Do not make medical diagnoses or pretend to provide professional medical advice.
+
+Protect personal information.
+
+---
+
+# 14. PERSONAL JOURNAL
+
+Create a dedicated personal journaling space.
+
+Include:
+
+### Daily journal
+- Free-writing area
+- Date
+- Mood tags
+- Optional photos or memories
+- Daily highlights
+- Personal reflections
+
+### Gratitude journal
+Allow me to record things I am grateful for.
+
+### Brain dumps
+A space to write thoughts without needing to organize them.
+
+### Monthly reflections
+Include:
+- Best moments
+- Difficult moments
+- Things I learned
+- Personal achievements
+- What I want to improve
+- Goals for next month
+
+### Journal history
+
+Allow me to:
+- Search entries
+- Filter by date
+- Filter by mood
+- Edit entries
+- Delete entries
+
+Mimi may optionally help with reflection prompts, but journaling must always remain private and under my control.
+
+---
+
+# 15. WEEKLY RESET
+
+Create a guided Weekly Reset feature.
+
+It should help me prepare for the next week without making planning feel overwhelming.
+
+Include:
+
+### Looking back
+- What went well?
+- What did I accomplish?
+- What habits did I maintain?
+- What was difficult?
+- What should I improve?
+
+### Looking ahead
+- Three main priorities
+- Important deadlines
+- Upcoming appointments
+- Study goals
+- Workout plans
+- Self-care priorities
+- Personal goals
+
+Allow Mimi to review the previous week and suggest a realistic plan for the next one.
+
+Allow me to approve, edit, or reject every suggestion.
+
+The approved plan should connect to the Weekly Planner without creating duplicate tasks.
+
+---
+
+# 16. QUICK CAPTURE
+
+Create an easily accessible Quick Capture feature.
+
+I should be able to quickly save:
+
+- Tasks
+- Ideas
+- Reminders
+- Personal notes
+- Business ideas
+- Research topics
+- Things to remember
+
+Allow Mimi to suggest where each item belongs.
+
+Possible destinations:
+
+- Weekly Planner
+- Personal Journal
+- AI Studio
+- AURA Business Lab
+- Personal Library
+- General Notes
+
+Never move or delete an entry automatically without my approval.
+
+Make Quick Capture accessible from the Home screen.
+
+---
+
+# 17. VISION BOARD
+
+Create a customizable digital vision board.
+
+Categories:
+
+- Health & Fitness
+- Beauty & Self-Care
+- Faith
+- Education
+- Career
+- Financial Independence
+- Lifestyle
+- Personal Growth
+
+Allow me to:
+- Add images
+- Add text
+- Add goals
+- Add affirmations
+- Organize sections
+- Edit and delete items
+
+Keep it visually beautiful and minimal.
+
+---
+
+# 18. PERSONAL LIBRARY
+
+Create a personal library for books and learning resources.
+
+### Books
+
+Track:
+- Want to Read
+- Currently Reading
+- Finished
+
+Allow me to save:
+- Book titles
+- Authors
+- Reading progress
+- Quotes
+- Notes
+- Reviews
+
+### Learning resources
+
+Save:
+- Courses
+- Articles
+- Tutorials
+- Research papers
+- Videos
+- Learning links
+
+Allow categorization, progress tracking, and notes.
+
+---
+
+# 19. MONEY TRACKER
+
+Create a simple personal finance tracker.
+
+Include:
+- Income
+- Expenses
+- Savings
+- Monthly budget
+- Spending categories
+- Financial goals
+
+Allow me to review:
+- Monthly income
+- Monthly expenses
+- Savings progress
+- Spending breakdown
+
+Keep personal finances separate from AURA business finances.
+
+Do not connect to bank accounts or financial services without explicit authorization.
+
+---
+
+# 20. ACHIEVEMENTS & MILESTONES
+
+Create a positive achievement system.
+
+Achievements should recognize meaningful progress.
+
+Examples:
+
+- First seven consistent days
+- Completed a workout month
+- Finished a book
+- Completed an AI project
+- Published an AURA product
+- Maintained a prayer-tracking routine
+- Completed the 75-day challenge
+
+Allow achievements to be collected and viewed in a dedicated section.
+
+Do not make the system punitive.
+
+Missed days should not erase previous achievements.
+
+---
+
+# 21. AI STUDIO: MY AI ENGINEERING JOURNEY
+
+Create a dedicated learning and career-development workspace.
+
+My goal is to become an AI engineer, with a particular interest in NLP, LLM engineering, AI agents, and software development.
+
+Build an organized learning roadmap.
+
+### Stage 1: Foundations
+- Python
+- Mathematics for AI
+- Statistics
+- Programming fundamentals
+
+### Stage 2: Machine Learning
+- Machine learning fundamentals
+- Algorithms
+- Training and evaluation
+- Practical projects
+
+### Stage 3: Deep Learning
+- Neural networks
+- Deep learning fundamentals
+- Applications
+
+### Stage 4: NLP & LLM Engineering
+- Natural language processing
+- Language models
+- LLM applications
+- Prompt engineering
+- Model integration
+
+### Stage 5: AI Agents & Reliable Workflows
+- AI agents
+- Tool use
+- Workflow design
+- Automation
+- Evaluation
+- Reliability
+
+### Stage 6: Engineering & Deployment
+- SQL
+- Git and GitHub
+- APIs
+- Backend development
+- Deployment
+
+### Learning approach
+
+Use:
+
+Learn → Build → Understand → Improve.
+
+My approximate study commitment is one hour per day, six days per week.
+
+Make the schedule editable.
+
+### Career timeline
+
+Initial planning timeline:
+
+- November 2026–March 2027: Foundations
+- March–December 2027: Technical independence, courses, and two to three serious projects
+- 2028: Graduation preparation, portfolio, CV, and applications
+- After graduation: Career development and financial independence
+
+Treat these as editable goals, not guaranteed deadlines.
+
+### Progress tracking
+
+Track:
+- Topics
+- Courses
+- Lessons
+- Study hours
+- Assignments
+- Notes
+- Deadlines
+- Skills
+- Projects
+
+### Portfolio projects
+
+Each project should have:
+
+- Name
+- Description
+- Technologies
+- Skills
+- Status
+- Tasks
+- Milestones
+- GitHub link
+- Documentation
+- Demo link
+- Notes
+
+Project stages:
+
+1. Idea
+2. Research
+3. Planning
+4. Development
+5. Testing
+6. Deployment
+7. Completed
+
+Only count real completed work.
+
+---
+
+# 22. AURA BUSINESS LAB
+
+AURA is my long-term business vision.
+
+I want to eventually develop an AI-powered operating system for digital-product businesses.
+
+The initial goal is to build a system that helps me operate my own digital-products business, then explore turning successful parts into a SaaS product.
+
+### Initial business model
+
+Start with digital products.
+
+Target:
+- Egyptian customers
+- International customers
+
+Initial income goal:
+Approximately 10,000 EGP per month.
+
+Start with zero investment and free tools wherever possible.
+
+### AURA workspace
+
+Track:
+
+- Business ideas
+- Market research
+- Customer problems
+- Product ideas
+- Product development
+- Marketing experiments
+- Automation workflows
+- Customer feedback
+- Revenue
+- Expenses
+- Milestones
+
+### Initial workflow
+
+AURA should eventually help with:
+
+1. Audience research
+2. Product research
+3. Digital product creation
+4. Product listings
+5. Marketing
+6. Customer support
+7. Analytics
+8. Repeatable automation
+
+Human approval should be required for important external actions.
+
+### Development roadmap
+
+Initial editable roadmap:
+
+- December 2026: AURA v0.1 for personal use
+- January–February 2027: Research and validate opportunities
+- March–April: LLM product studio
+- May–June: Agent capabilities
+- July–August: Deployment and engineering
+- September–October: Business validation
+- November–December: Advanced AI engineering and improvement
+- 2028: Explore external SaaS opportunities
+
+These are plans, not completed milestones.
+
+### Business validation
+
+Distinguish clearly between:
+- Ideas
+- Assumptions
+- Experiments
+- Validated results
+
+Never fabricate:
+- Users
+- Customers
+- Revenue
+- Engagement
+- Business results
+
+The long-term goal is to create something genuinely useful and scalable.
+
+---
+
+# 23. BEYOND 75: THE NEXT CHAPTER
+
+At the end of the 75-day challenge, create a special transition experience.
+
+Do not automatically reset the application.
+
+### Completion celebration
+
+Show actual recorded statistics:
+
+- Habits
+- Workouts
+- Salah
+- Self-care
+- Study
+- Mood and energy
+- Journal highlights
+
+Celebrate progress without requiring 100% completion.
+
+### Final reflection
+
+Ask:
+
+- What changed?
+- What am I proudest of?
+- What was the hardest part?
+- Which habits became natural?
+- What did I learn?
+- What would I like to improve?
+- What do I want to carry forward?
+
+### Choose the next chapter
+
+Allow me to choose:
+
+1. Soft Maintenance
+2. Level Up: A New 75-Day Challenge
+3. New Era: A Custom Routine
+4. Create My Own Chapter
+
+### My Chapters
+
+Create an archive of previous life chapters.
+
+The first chapter should be:
+
+Soft & Hotter: The Foundation Era
+
+Preserve all previous records.
+
+Do not force a new challenge.
+
+### New dashboard
+
+After completing the challenge, show:
+
+- Current chapter
+- Goals
+- Weekly progress
+- Habits
+- Priorities
+- Calendar
+- Mimi's recommendations
+
+---
+
+# 24. SETTINGS, PRIVACY & DATA OWNERSHIP
+
+Create a complete settings area.
+
+Include:
+
+- Profile
+- Location
+- Date and time preferences
+- Notification settings
+- Prayer calculation settings
+- Adhan settings
+- Theme settings
+- Challenge dates
+- Data management
+- AI preferences
+
+### Data protection
+
+The app should:
+
+- Save changes automatically.
+- Preserve historical records.
+- Allow exporting personal data.
+- Support backup and restoration where possible.
+- Allow deletion of individual entries.
+- Keep journal entries private.
+- Avoid unnecessary collection of personal information.
+- Never expose API keys in frontend code.
+- Use secure server-side handling for external AI integrations when available.
+
+Do not delete historical data when starting a new challenge or chapter.
+
+---
+
+# 25. DATA AND FUNCTIONALITY REQUIREMENTS
+
+The application must have a consistent data structure.
+
+Avoid storing the same task separately in multiple places.
+
+For example:
+- A task created in Quick Capture and added to the Weekly Planner should remain one connected record.
+- A workout completion should update the Workout section, Home dashboard, and Progress Calendar.
+- Prayer completion should update the Salah section and daily overview.
+- A journal entry should remain accessible from the journal history.
+
+Use persistent storage appropriate to the platform.
+
+Implement:
+- Create
+- Read
+- Update
+- Delete
+
+All user-created content should be editable.
+
+Include appropriate loading, empty, success, and error states.
+
+Do not display fake progress.
+
+If the app is refreshed or reopened, saved data should remain available.
+
+---
+
+# 26. BUILD PRIORITIES
+
+Because this is a large application, build in the following order.
+
+## Phase 1: Core application
+
+First build:
+
+- Visual design system
+- Navigation
+- Home dashboard
+- Habits
+- Workout
+- Self-Care
+- Salah interface
+- Weekly Planner
+- Settings
+- Persistent data storage
+
+These must be usable before expanding.
+
+## Phase 2: Personal life features
+
+Build:
+
+- Mimi
+- Personal Journal
+- Weekly Reset
+- Quick Capture
+- Progress Calendar
+- Vision Board
+- Personal Library
+- Money Tracker
+- Achievements
+
+## Phase 3: Career and business
+
+Build:
+
+- AI Studio
+- Learning roadmap
+- Project tracker
+- Portfolio
+- AURA Business Lab
+
+## Phase 4: Advanced features
+
+Implement and test:
+
+- Real AI integration
+- Prayer-time integration
+- Actual Adhan notifications where supported
+- Azkar reminders
+- Data export
+- Backup and restoration
+- Beyond 75 transition
+
+Do not leave broken features hidden behind decorative buttons.
+
+If a feature cannot be implemented in the current environment, clearly identify it as pending integration.
+
+---
+
+# 27. FINAL DESIGN AND QUALITY REQUIREMENTS
+
+The finished application should feel like a cohesive personal digital journal.
+
+I care about both appearance and functionality.
+
+Prioritize:
+
+1. Beautiful and consistent UI.
+2. Easy navigation.
+3. Fully editable routines and plans.
+4. Reliable data persistence.
+5. Functional daily tracking.
+6. Useful AI assistance.
+7. Responsive mobile experience.
+8. Privacy and data ownership.
+
+Avoid overcrowding the Home screen.
+
+Use progressive disclosure: show the most important information first and let me open detailed sections when needed.
+
+Do not make unnecessary design decisions that contradict the specified aesthetic.
+
+Do not remove requested features without explaining why.
+
+Do not invent user information, progress, or completed activities.
+
+**Most importantly: build a real application that I can actually use every day.**
+
+The goal is not to create the most complicated app possible.
+
+The goal is to create my own beautiful, intelligent, organized little corner of the world.

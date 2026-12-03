@@ -1,0 +1,645 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, challenge dates, Salah/Adhan preferences, and app settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "challengeName": { "type": "string" },
+        "challengeStartDate": { "type": "string" },
+        "challengeEndDate": { "type": "string" },
+        "challengeDurationDays": { "type": "integer" },
+        "currentChapterId": { "type": "string" },
+        "locationName": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "timezoneOffsetHours": { "type": "number" },
+        "calcMethod": { "type": "string" },
+        "asrMethod": { "type": "string" },
+        "fajrOffsetMin": { "type": "integer" },
+        "dhuhrOffsetMin": { "type": "integer" },
+        "asrOffsetMin": { "type": "integer" },
+        "maghribOffsetMin": { "type": "integer" },
+        "ishaOffsetMin": { "type": "integer" },
+        "adhanSound": { "type": "string" },
+        "customAdhanUri": { "type": "string" },
+        "notifyFajr": { "type": "boolean" },
+        "notifyDhuhr": { "type": "boolean" },
+        "notifyAsr": { "type": "boolean" },
+        "notifyMaghrib": { "type": "boolean" },
+        "notifyIsha": { "type": "boolean" },
+        "notifyMorningAzkar": { "type": "boolean" },
+        "notifyEveningAzkar": { "type": "boolean" },
+        "themeMode": { "type": "string" },
+        "use24HourTime": { "type": "boolean" },
+        "studyHoursPerDay": { "type": "number" },
+        "studyDaysPerWeek": { "type": "integer" },
+        "mimiTone": { "type": "string" },
+        "initialized": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "Customizable daily/weekly habit.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "frequency": { "type": "string" },
+        "reminderTime": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "frequency", "active", "createdAt", "updatedAt"]
+    },
+    "HabitLog": {
+      "title": "HabitLog",
+      "description": "Daily completion log for a habit.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "habitId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "habitId", "completed", "createdAt", "updatedAt"]
+    },
+    "WorkoutRoutine": {
+      "title": "WorkoutRoutine",
+      "description": "Editable workout routine with exercises.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "focus": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "notes": { "type": "string" },
+        "exercisesJson": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "durationMinutes", "exercisesJson", "createdAt", "updatedAt"]
+    },
+    "WorkoutScheduleDay": {
+      "title": "WorkoutScheduleDay",
+      "description": "Weekly workout assignment per day of week.",
+      "type": "object",
+      "properties": {
+        "dayOfWeek": { "type": "integer" },
+        "routineId": { "type": "string" },
+        "label": { "type": "string" },
+        "restDay": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dayOfWeek", "label", "restDay", "createdAt", "updatedAt"]
+    },
+    "WorkoutLog": {
+      "title": "WorkoutLog",
+      "description": "Completed or gentle-adjusted workout session record.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "routineId": { "type": "string" },
+        "routineTitle": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "energyLevel": { "type": "string" },
+        "notes": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "routineTitle", "completed", "createdAt", "updatedAt"]
+    },
+    "SelfCareItem": {
+      "title": "SelfCareItem",
+      "description": "Editable skincare, hair care, or body care task, product, or observation.",
+      "type": "object",
+      "properties": {
+        "subsection": { "type": "string" },
+        "itemType": { "type": "string" },
+        "period": { "type": "string" },
+        "title": { "type": "string" },
+        "instructions": { "type": "string" },
+        "frequency": { "type": "string" },
+        "notes": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subsection", "itemType", "title", "createdAt", "updatedAt"]
+    },
+    "SelfCareLog": {
+      "title": "SelfCareLog",
+      "description": "Daily completion log for self-care routine items.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "itemId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "itemId", "completed", "createdAt", "updatedAt"]
+    },
+    "SalahLog": {
+      "title": "SalahLog",
+      "description": "Daily 5-prayer completion log.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "fajr": { "type": "boolean" },
+        "dhuhr": { "type": "boolean" },
+        "asr": { "type": "boolean" },
+        "maghrib": { "type": "boolean" },
+        "isha": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "fajr", "dhuhr", "asr", "maghrib", "isha", "createdAt", "updatedAt"]
+    },
+    "AzkarLog": {
+      "title": "AzkarLog",
+      "description": "Daily Azkar counter and completion record.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "category": { "type": "string" },
+        "zikrId": { "type": "string" },
+        "currentCount": { "type": "integer" },
+        "targetCount": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "zikrId", "currentCount", "targetCount", "completed", "createdAt", "updatedAt"]
+    },
+    "QuranProgress": {
+      "title": "QuranProgress",
+      "description": "Daily Quran reading goal, pages read, and current Surah/Ayah/Juz bookmark.",
+      "type": "object",
+      "properties": {
+        "dailyPagesGoal": { "type": "integer" },
+        "pagesReadToday": { "type": "integer" },
+        "totalPagesRead": { "type": "integer" },
+        "currentSurah": { "type": "string" },
+        "currentAyah": { "type": "integer" },
+        "currentJuz": { "type": "integer" },
+        "lastReadDate": { "type": "string" },
+        "completedDaysCount": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dailyPagesGoal", "pagesReadToday", "totalPagesRead", "currentSurah", "currentAyah", "currentJuz", "createdAt", "updatedAt"]
+    },
+    "PlannerTask": {
+      "title": "PlannerTask",
+      "description": "Single source of truth for weekly planner tasks and priorities.",
+      "type": "object",
+      "properties": {
+        "weekStartDate": { "type": "string" },
+        "dayIndex": { "type": "integer" },
+        "title": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "priority": { "type": "boolean" },
+        "source": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["weekStartDate", "dayIndex", "title", "completed", "createdAt", "updatedAt"]
+    },
+    "WeekNote": {
+      "title": "WeekNote",
+      "description": "Free-writing Notes box for a planner week.",
+      "type": "object",
+      "properties": {
+        "weekStartDate": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["weekStartDate", "content", "createdAt", "updatedAt"]
+    },
+    "MimiCheckIn": {
+      "title": "MimiCheckIn",
+      "description": "Daily morning check-in, AI plan, feedback adaptation, and evening reflection.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "mood": { "type": "string" },
+        "energy": { "type": "string" },
+        "preferredDayType": { "type": "string" },
+        "importantPlans": { "type": "string" },
+        "deadlines": { "type": "string" },
+        "notes": { "type": "string" },
+        "planJson": { "type": "string" },
+        "mimiMessage": { "type": "string" },
+        "acceptedCount": { "type": "integer" },
+        "rejectedCount": { "type": "integer" },
+        "wentWell": { "type": "string" },
+        "difficult": { "type": "string" },
+        "accomplished": { "type": "string" },
+        "improveTomorrow": { "type": "string" },
+        "dailyIntention": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "mood", "energy", "preferredDayType", "createdAt", "updatedAt"]
+    },
+    "MimiPreferences": {
+      "title": "MimiPreferences",
+      "description": "User privacy permissions, daily feature toggles, reminder schedule, and preferred Mimi mode.",
+      "type": "object",
+      "properties": {
+        "allowHabits": { "type": "boolean" },
+        "allowWorkouts": { "type": "boolean" },
+        "allowSelfCare": { "type": "boolean" },
+        "allowSalah": { "type": "boolean" },
+        "allowPlanner": { "type": "boolean" },
+        "allowStudy": { "type": "boolean" },
+        "allowChallenge": { "type": "boolean" },
+        "allowJournal": { "type": "boolean" },
+        "allowGoals": { "type": "boolean" },
+        "dailyFeaturesEnabled": { "type": "boolean" },
+        "morningCheckInEnabled": { "type": "boolean" },
+        "eveningReflectionEnabled": { "type": "boolean" },
+        "weeklySummaryEnabled": { "type": "boolean" },
+        "gentleRemindersEnabled": { "type": "boolean" },
+        "morningReminderHour": { "type": "integer" },
+        "morningReminderMinute": { "type": "integer" },
+        "eveningReminderHour": { "type": "integer" },
+        "eveningReminderMinute": { "type": "integer" },
+        "preferredResponseLength": { "type": "string" },
+        "activeMode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdAt", "updatedAt"]
+    },
+    "MimiMemory": {
+      "title": "MimiMemory",
+      "description": "User-approved personalized memory entries remembered by Mimi.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string" },
+        "content": { "type": "string" },
+        "source": { "type": "string" },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "content", "source", "approved", "createdAt", "updatedAt"]
+    },
+    "MimiConversationThread": {
+      "title": "MimiConversationThread",
+      "description": "Persisted multi-turn chat conversation history with Mimi.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "mode": { "type": "string" },
+        "preview": { "type": "string" },
+        "messagesJson": { "type": "string" },
+        "messageCount": { "type": "integer" },
+        "lastMessageAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "mode", "messagesJson", "messageCount", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Private daily journal, gratitude, brain dump, or monthly reflection.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "entryType": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "mood": { "type": "string" },
+        "highlights": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "gratitudeOne": { "type": "string" },
+        "gratitudeTwo": { "type": "string" },
+        "gratitudeThree": { "type": "string" },
+        "bestMoments": { "type": "string" },
+        "difficultMoments": { "type": "string" },
+        "lessonsLearned": { "type": "string" },
+        "achievements": { "type": "string" },
+        "improvements": { "type": "string" },
+        "nextMonthGoals": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "entryType", "content", "createdAt", "updatedAt"]
+    },
+    "WeeklyReset": {
+      "title": "WeeklyReset",
+      "description": "Guided weekly reset reflection and looking-ahead plan.",
+      "type": "object",
+      "properties": {
+        "weekStartDate": { "type": "string" },
+        "wentWell": { "type": "string" },
+        "accomplished": { "type": "string" },
+        "habitsMaintained": { "type": "string" },
+        "difficult": { "type": "string" },
+        "improve": { "type": "string" },
+        "priorityOne": { "type": "string" },
+        "priorityTwo": { "type": "string" },
+        "priorityThree": { "type": "string" },
+        "deadlines": { "type": "string" },
+        "appointments": { "type": "string" },
+        "studyGoals": { "type": "string" },
+        "workoutPlans": { "type": "string" },
+        "selfCarePriorities": { "type": "string" },
+        "personalGoals": { "type": "string" },
+        "mimiSuggestion": { "type": "string" },
+        "syncedToPlanner": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["weekStartDate", "createdAt", "updatedAt"]
+    },
+    "QuickCapture": {
+      "title": "QuickCapture",
+      "description": "Inbox capture item with optional Mimi destination suggestion.",
+      "type": "object",
+      "properties": {
+        "content": { "type": "string" },
+        "captureType": { "type": "string" },
+        "suggestedDestination": { "type": "string" },
+        "status": { "type": "string" },
+        "linkedRecordId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["content", "captureType", "status", "createdAt", "updatedAt"]
+    },
+    "VisionItem": {
+      "title": "VisionItem",
+      "description": "Vision board card with category, text, goal, affirmation, or photo.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string" },
+        "itemType": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "imageUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "itemType", "title", "createdAt", "updatedAt"]
+    },
+    "LibraryItem": {
+      "title": "LibraryItem",
+      "description": "Book or learning resource in Personal Library.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string" },
+        "status": { "type": "string" },
+        "title": { "type": "string" },
+        "authorOrSource": { "type": "string" },
+        "category": { "type": "string" },
+        "resourceType": { "type": "string" },
+        "link": { "type": "string" },
+        "progressPercent": { "type": "integer" },
+        "quotes": { "type": "string" },
+        "notes": { "type": "string" },
+        "review": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "status", "title", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "MoneyTransaction": {
+      "title": "MoneyTransaction",
+      "description": "Personal income, expense, or savings transaction.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "category": { "type": "string" },
+        "note": { "type": "string" },
+        "date": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "amount", "currency", "category", "date", "monthKey", "createdAt", "updatedAt"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "Personal savings or budget goal.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "monthlyBudgetLimit": { "type": "number" },
+        "currency": { "type": "string" },
+        "deadline": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "targetAmount", "currentAmount", "currency", "createdAt", "updatedAt"]
+    },
+    "StudyTopic": {
+      "title": "StudyTopic",
+      "description": "AI Studio roadmap stage topic, course, or assignment.",
+      "type": "object",
+      "properties": {
+        "stageNumber": { "type": "integer" },
+        "stageTitle": { "type": "string" },
+        "title": { "type": "string" },
+        "subtopics": { "type": "string" },
+        "courseOrResource": { "type": "string" },
+        "phase": { "type": "string" },
+        "hoursLogged": { "type": "number" },
+        "deadline": { "type": "string" },
+        "notes": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["stageNumber", "stageTitle", "title", "phase", "completed", "createdAt", "updatedAt"]
+    },
+    "StudyLog": {
+      "title": "StudyLog",
+      "description": "Daily AI Studio study session log.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "topicTitle": { "type": "string" },
+        "hours": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "topicTitle", "hours", "createdAt", "updatedAt"]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "AI Studio engineering portfolio project.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "technologies": { "type": "string" },
+        "skills": { "type": "string" },
+        "stage": { "type": "string" },
+        "tasks": { "type": "string" },
+        "milestones": { "type": "string" },
+        "githubLink": { "type": "string" },
+        "docLink": { "type": "string" },
+        "demoLink": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "stage", "createdAt", "updatedAt"]
+    },
+    "CareerMilestone": {
+      "title": "CareerMilestone",
+      "description": "Editable AI engineering career timeline milestone.",
+      "type": "object",
+      "properties": {
+        "timeframe": { "type": "string" },
+        "title": { "type": "string" },
+        "details": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["timeframe", "title", "completed", "createdAt", "updatedAt"]
+    },
+    "AuraItem": {
+      "title": "AuraItem",
+      "description": "AURA Business Lab idea, research, product, experiment, workflow, or milestone.",
+      "type": "object",
+      "properties": {
+        "section": { "type": "string" },
+        "validationStage": { "type": "string" },
+        "title": { "type": "string" },
+        "details": { "type": "string" },
+        "targetMarket": { "type": "string" },
+        "requiresApproval": { "type": "boolean" },
+        "approvedByHuman": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["section", "validationStage", "title", "createdAt", "updatedAt"]
+    },
+    "AuraRoadmapItem": {
+      "title": "AuraRoadmapItem",
+      "description": "Editable AURA Business Lab development roadmap phase.",
+      "type": "object",
+      "properties": {
+        "timeframe": { "type": "string" },
+        "title": { "type": "string" },
+        "details": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["timeframe", "title", "completed", "createdAt", "updatedAt"]
+    },
+    "AuraFinance": {
+      "title": "AuraFinance",
+      "description": "AURA business-only revenue or expense record (separate from personal money).",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "amount", "currency", "description", "date", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Life chapter archive (starting with Soft & Hotter: The Foundation Era).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "chapterType": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "status": { "type": "string" },
+        "summary": { "type": "string" },
+        "reflectionJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "chapterType", "startDate", "status", "createdAt", "updatedAt"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Non-punitive positive milestone unlocked from real user progress.",
+      "type": "object",
+      "properties": {
+        "badgeKey": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "unlockedDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["badgeKey", "title", "unlockedDate", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profile & preferences" },
+    "/users/{userId}/habits/{habitId}": { "schema": { "$ref": "#/entities/Habit" }, "description": "User habits" },
+    "/users/{userId}/habitLogs/{logId}": { "schema": { "$ref": "#/entities/HabitLog" }, "description": "Daily habit completion logs" },
+    "/users/{userId}/workoutRoutines/{routineId}": { "schema": { "$ref": "#/entities/WorkoutRoutine" }, "description": "Editable workout routines" },
+    "/users/{userId}/workoutSchedule/{dayId}": { "schema": { "$ref": "#/entities/WorkoutScheduleDay" }, "description": "Weekly workout schedule" },
+    "/users/{userId}/workoutLogs/{logId}": { "schema": { "$ref": "#/entities/WorkoutLog" }, "description": "Completed workout logs" },
+    "/users/{userId}/selfCareItems/{itemId}": { "schema": { "$ref": "#/entities/SelfCareItem" }, "description": "Skincare, hair, body items" },
+    "/users/{userId}/selfCareLogs/{logId}": { "schema": { "$ref": "#/entities/SelfCareLog" }, "description": "Daily self-care logs" },
+    "/users/{userId}/salahLogs/{dateId}": { "schema": { "$ref": "#/entities/SalahLog" }, "description": "Daily Salah logs" },
+    "/users/{userId}/azkarLogs/{logId}": { "schema": { "$ref": "#/entities/AzkarLog" }, "description": "Daily Azkar counter logs" },
+    "/users/{userId}/quranProgress/{docId}": { "schema": { "$ref": "#/entities/QuranProgress" }, "description": "Daily Quran reading goal and bookmark" },
+    "/users/{userId}/plannerTasks/{taskId}": { "schema": { "$ref": "#/entities/PlannerTask" }, "description": "Weekly planner tasks" },
+    "/users/{userId}/weekNotes/{weekId}": { "schema": { "$ref": "#/entities/WeekNote" }, "description": "Weekly planner notes" },
+    "/users/{userId}/mimiCheckIns/{dateId}": { "schema": { "$ref": "#/entities/MimiCheckIn" }, "description": "Mimi daily check-ins & reflections" },
+    "/users/{userId}/mimiSettings/{settingId}": { "schema": { "$ref": "#/entities/MimiPreferences" }, "description": "Mimi privacy, daily features, and reminder settings" },
+    "/users/{userId}/mimiMemories/{memoryId}": { "schema": { "$ref": "#/entities/MimiMemory" }, "description": "User-approved long-term Mimi memories" },
+    "/users/{userId}/mimiThreads/{threadId}": { "schema": { "$ref": "#/entities/MimiConversationThread" }, "description": "Persisted Mimi chat conversation threads" },
+    "/users/{userId}/journalEntries/{entryId}": { "schema": { "$ref": "#/entities/JournalEntry" }, "description": "Private personal journal entries" },
+    "/users/{userId}/weeklyResets/{weekId}": { "schema": { "$ref": "#/entities/WeeklyReset" }, "description": "Weekly reset reflections" },
+    "/users/{userId}/quickCaptures/{captureId}": { "schema": { "$ref": "#/entities/QuickCapture" }, "description": "Quick capture inbox" },
+    "/users/{userId}/visionItems/{itemId}": { "schema": { "$ref": "#/entities/VisionItem" }, "description": "Vision board items" },
+    "/users/{userId}/libraryItems/{itemId}": { "schema": { "$ref": "#/entities/LibraryItem" }, "description": "Books and learning resources" },
+    "/users/{userId}/moneyTransactions/{txId}": { "schema": { "$ref": "#/entities/MoneyTransaction" }, "description": "Personal finance transactions" },
+    "/users/{userId}/savingsGoals/{goalId}": { "schema": { "$ref": "#/entities/SavingsGoal" }, "description": "Personal savings goals" },
+    "/users/{userId}/studyTopics/{topicId}": { "schema": { "$ref": "#/entities/StudyTopic" }, "description": "AI Studio roadmap topics" },
+    "/users/{userId}/studyLogs/{logId}": { "schema": { "$ref": "#/entities/StudyLog" }, "description": "AI Studio daily study logs" },
+    "/users/{userId}/portfolioProjects/{projectId}": { "schema": { "$ref": "#/entities/PortfolioProject" }, "description": "AI Studio portfolio projects" },
+    "/users/{userId}/careerMilestones/{milestoneId}": { "schema": { "$ref": "#/entities/CareerMilestone" }, "description": "AI Studio career timeline" },
+    "/users/{userId}/auraItems/{itemId}": { "schema": { "$ref": "#/entities/AuraItem" }, "description": "AURA Business Lab workspace items" },
+    "/users/{userId}/auraRoadmap/{milestoneId}": { "schema": { "$ref": "#/entities/AuraRoadmapItem" }, "description": "AURA Business Lab roadmap" },
+    "/users/{userId}/auraFinances/{txId}": { "schema": { "$ref": "#/entities/AuraFinance" }, "description": "AURA Business Lab finances" },
+    "/users/{userId}/chapters/{chapterId}": { "schema": { "$ref": "#/entities/Chapter" }, "description": "Life chapters archive" },
+    "/users/{userId}/achievements/{achievementId}": { "schema": { "$ref": "#/entities/Achievement" }, "description": "Positive achievement badges" }
+  }
+}

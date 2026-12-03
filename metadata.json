@@ -1,0 +1,6 @@
+{
+  "name": "Soft & Hotter",
+  "description": "Personalized feminine digital journal, 75-day challenge tracker, Salah & Azkar companion, AI Studio roadmap, AURA Business Lab, and Mimi AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
