@@ -23,6 +23,7 @@ import com.example.model.StudyTopic
 import com.example.ui.components.*
 import com.example.ui.navigation.Routes
 import com.example.ui.theme.SoftSpacing
+import com.example.ui.theme.journalColors
 import com.example.ui.viewmodel.SoftHotterAppData
 import com.example.ui.viewmodel.SoftHotterViewModel
 import java.time.DayOfWeek
