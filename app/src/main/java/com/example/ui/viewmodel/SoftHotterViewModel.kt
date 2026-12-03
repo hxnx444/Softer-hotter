@@ -362,7 +362,126 @@ class SoftHotterViewModel(
             res
         }
     }
+    // --- University ---
+    fun saveUniversityProfile(updated: UniversityProfile) {
+        val fields = mapOf(
+            "university" to updated.university.trim().take(120),
+            "faculty" to updated.faculty.trim().take(120),
+            "major" to updated.major.trim().take(100),
+            "minor" to updated.minor.trim().take(100),
+            "specializationGoal" to updated.specializationGoal.trim().take(120),
+            "expectedGraduationYear" to updated.expectedGraduationYear.coerceIn(2026, 2100),
+            "baselineCgpa" to updated.baselineCgpa.coerceIn(0.0, 4.0),
+            "baselineCreditHours" to updated.baselineCreditHours.coerceAtLeast(0),
+            "targetCgpa" to updated.targetCgpa.coerceIn(0.0, 4.0),
+            "plannedSemesterCreditHours" to updated.plannedSemesterCreditHours.coerceIn(0, 60),
+            "notes" to updated.notes.trim().take(2000)
+        )
+        launchMutation("University profile saved") {
+            repo.upsertById(
+                uid, "universityProfile", "profile",
+                fullFields = fields,
+                partialUpdates = fields
+            )
+        }
+    }
 
+    fun saveUniversitySemester(existingId: String?, semester: UniversitySemester) {
+        val name = semester.name.trim().take(120)
+        if (name.isBlank()) return
+
+        val fields = mapOf(
+            "name" to name,
+            "academicYear" to semester.academicYear.trim().take(30),
+            "startDate" to semester.startDate.take(20),
+            "endDate" to semester.endDate.take(20),
+            "status" to semester.status.takeIf {
+                it in setOf("CURRENT", "COMPLETED", "UPCOMING")
+            } ?: "UPCOMING",
+            "notes" to semester.notes.trim().take(1000),
+            "sortOrder" to semester.sortOrder
+        )
+
+        launchMutation("Semester saved") {
+            if (existingId.isNullOrBlank()) {
+                repo.createDoc(uid, "universitySemesters", fields)
+            } else {
+                repo.updateDoc(uid, "universitySemesters", existingId, fields)
+            }
+        }
+    }
+
+    fun deleteUniversitySemester(id: String) =
+        launchMutation("Semester deleted") {
+            repo.deleteDoc(uid, "universitySemesters", id)
+        }
+
+    fun saveUniversitySubject(existingId: String?, subject: UniversitySubject) {
+        val name = subject.name.trim().take(160)
+        if (name.isBlank() || subject.semesterId.isBlank()) return
+
+        val fields = mapOf(
+            "semesterId" to subject.semesterId,
+            "name" to name,
+            "courseCode" to subject.courseCode.trim().take(40),
+            "creditHours" to subject.creditHours.coerceIn(1, 30),
+            "gradeLetter" to subject.gradeLetter.trim().take(5),
+            "gradePoints" to subject.gradePoints.takeIf {
+                it in 0.0..4.0
+            } ?: -1.0,
+            "status" to subject.status.takeIf {
+                it in setOf("IN_PROGRESS", "COMPLETED", "WITHDRAWN")
+            } ?: "IN_PROGRESS",
+            "notes" to subject.notes.trim().take(1000),
+            "sortOrder" to subject.sortOrder
+        )
+
+        launchMutation("Subject saved") {
+            if (existingId.isNullOrBlank()) {
+                repo.createDoc(uid, "universitySubjects", fields)
+            } else {
+                repo.updateDoc(uid, "universitySubjects", existingId, fields)
+            }
+        }
+    }
+
+    fun deleteUniversitySubject(id: String) =
+        launchMutation("Subject deleted") {
+            repo.deleteDoc(uid, "universitySubjects", id)
+        }
+
+    fun saveUniversityAssessment(existingId: String?, assessment: UniversityAssessment) {
+        val title = assessment.title.trim().take(160)
+        if (title.isBlank() || assessment.subjectId.isBlank()) return
+
+        val fields = mapOf(
+            "subjectId" to assessment.subjectId,
+            "title" to title,
+            "type" to assessment.type.takeIf {
+                it in setOf("ASSIGNMENT", "QUIZ", "MIDTERM", "FINAL", "PROJECT", "OTHER")
+            } ?: "OTHER",
+            "dueDate" to assessment.dueDate.take(20),
+            "totalPoints" to assessment.totalPoints.coerceAtLeast(0.0),
+            "earnedPoints" to assessment.earnedPoints.takeIf {
+                it >= 0.0
+            } ?: -1.0,
+            "completed" to assessment.completed,
+            "notes" to assessment.notes.trim().take(1000)
+        )
+
+        launchMutation("Assessment saved") {
+            if (existingId.isNullOrBlank()) {
+                repo.createDoc(uid, "universityAssessments", fields)
+            } else {
+                repo.updateDoc(uid, "universityAssessments", existingId, fields)
+            }
+        }
+    }
+
+    fun deleteUniversityAssessment(id: String) =
+        launchMutation("Assessment deleted") {
+            repo.deleteDoc(uid, "universityAssessments", id)
+        }
     // --- Habits ---
     fun saveHabit(
         existingId: String?,
