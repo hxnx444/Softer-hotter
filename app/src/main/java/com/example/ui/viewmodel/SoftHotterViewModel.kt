@@ -132,7 +132,19 @@ class SoftHotterViewModel(
     ) { topics, logs, projects, career, auraItems ->
         CareerSlice(topics, logs, projects, career, auraItems)
     }
-
+    private val universityFlow = combine(
+        stream("universityProfile", UniversityProfile::class.java),
+        stream("universitySemesters", UniversitySemester::class.java),
+        stream("universitySubjects", UniversitySubject::class.java),
+        stream("universityAssessments", UniversityAssessment::class.java)
+    ) { profiles, semesters, subjects, assessments ->
+        UniversitySlice(
+            profile = profiles.firstOrNull() ?: UniversityProfile(),
+            semesters = semesters,
+            subjects = subjects,
+            assessments = assessments
+        )
+    }
     private val archiveFlow = combine(
         stream("auraRoadmap", AuraRoadmapItem::class.java),
         stream("auraFinances", AuraFinance::class.java),
