@@ -1,4 +1,4 @@
-```kotlin
+
 package com.example.ui.viewmodel
 
 import android.content.Context
@@ -1233,4 +1233,4 @@ class SoftHotterViewModel(
         private const val TAG = "SoftHotterVM"
     }
 }
-```
+
