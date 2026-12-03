@@ -74,7 +74,7 @@ fun GrowthScreen(
             }
 
             when (selectedSection) {
-                "university" -> UniversityComingSoonContent()
+                "university" -> UniversityScreen(data, viewModel)
 
                 "ai" -> AiStudioScreen(
                     data = data,
