@@ -3,7 +3,6 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.domain.ChallengeStatsCalculator
 import com.example.ui.components.*
@@ -54,9 +52,7 @@ fun GrowthScreen(
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = { selectedSection = null }
-                ) {
+                IconButton(onClick = { selectedSection = null }) {
                     Icon(
                         imageVector = Icons.Rounded.ArrowBack,
                         contentDescription = "Back to Growth"
@@ -65,10 +61,12 @@ fun GrowthScreen(
 
                 Text(
                     text = when (selectedSection) {
-                        "career" -> "Career & Learning"
-                        "personal" -> "Personal Growth"
+                        "university" -> "University"
+                        "ai" -> "AI Engineering"
+                        "projects" -> "Projects & Career"
                         "reading" -> "Reading"
-                        else -> "My Spaces"
+                        "personal" -> "Personal Growth"
+                        else -> "Growth"
                     },
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
@@ -76,10 +74,25 @@ fun GrowthScreen(
             }
 
             when (selectedSection) {
-                "career" -> AiStudioScreen(data, viewModel, onNavigate)
-                "personal" -> GrowthGoalsTabContent(data, onNavigate)
+                "university" -> UniversityComingSoonContent()
+
+                "ai" -> AiStudioScreen(
+                    data = data,
+                    viewModel = viewModel,
+                    onNavigate = onNavigate,
+                    initialTab = 0
+                )
+
+                "projects" -> AiStudioScreen(
+                    data = data,
+                    viewModel = viewModel,
+                    onNavigate = onNavigate,
+                    initialTab = 1
+                )
+
                 "reading" -> LibraryScreen(data, viewModel)
-                "spaces" -> MoreSpacesContent(onNavigate)
+
+                "personal" -> GrowthGoalsTabContent(data, onNavigate)
             }
         }
     }
@@ -91,6 +104,8 @@ private fun GrowthHubContent(
     onSelectSection: (String) -> Unit
 ) {
     val totalStudyHours = data.studyLogs.sumOf { it.hours }
+    val completedTopics = data.studyTopics.count { it.completed }
+    val totalTopics = data.studyTopics.size
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -100,7 +115,7 @@ private fun GrowthHubContent(
         item {
             SoftSectionHeader(
                 title = "Your Growth Era",
-                subtitle = "Build your skills, dreams and future.",
+                subtitle = "Build the future you're working towards.",
                 scriptAccent = "little by little",
                 pixelTag = "MY JOURNEY"
             )
@@ -114,15 +129,21 @@ private fun GrowthHubContent(
                 containerColor = MaterialTheme.colorScheme.surface
             ) {
                 Text(
-                    text = "Keep learning, creating and becoming.",
+                    text = "A little progress every day adds up.",
                     style = MaterialTheme.typography.titleMedium
                 )
 
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = "${String.format("%.1f", totalStudyHours)} study hours logged",
+                    text = "$completedTopics / $totalTopics AI roadmap topics completed",
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Text(
+                    text = "${String.format("%.1f", totalStudyHours)} study hours logged",
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -130,30 +151,41 @@ private fun GrowthHubContent(
 
         item {
             GrowthHubCard(
-                title = "Career & Learning",
-                subtitle = "AI Engineering roadmap, university, skills and projects",
+                title = "University",
+                subtitle = "Subjects, semester progress, assignments and exams",
                 icon = Icons.Rounded.School,
-                badge = "FUTURE",
-                testTag = "growth_career_learning",
-                onClick = { onSelectSection("career") }
+                badge = "ACADEMICS",
+                testTag = "growth_university",
+                onClick = { onSelectSection("university") }
             )
         }
 
         item {
             GrowthHubCard(
-                title = "Personal Growth",
-                subtitle = "Goals, challenges, vision board and milestones",
-                icon = Icons.Rounded.Favorite,
-                badge = "BLOOM",
-                testTag = "growth_personal",
-                onClick = { onSelectSection("personal") }
+                title = "AI Engineering",
+                subtitle = "Your AI roadmap, learning stages and study sessions",
+                icon = Icons.Rounded.Psychology,
+                badge = "AI ROADMAP",
+                testTag = "growth_ai_engineering",
+                onClick = { onSelectSection("ai") }
+            )
+        }
+
+        item {
+            GrowthHubCard(
+                title = "Projects & Career",
+                subtitle = "Build projects, grow your portfolio and plan your career",
+                icon = Icons.Rounded.Terminal,
+                badge = "PORTFOLIO",
+                testTag = "growth_projects_career",
+                onClick = { onSelectSection("projects") }
             )
         }
 
         item {
             GrowthHubCard(
                 title = "Reading",
-                subtitle = "Your books, reading list and knowledge",
+                subtitle = "Your books, reading list and personal library",
                 icon = Icons.AutoMirrored.Rounded.MenuBook,
                 badge = "LIBRARY",
                 testTag = "growth_reading",
@@ -163,20 +195,20 @@ private fun GrowthHubContent(
 
         item {
             GrowthHubCard(
-                title = "My Spaces",
-                subtitle = "Journal, planner, weekly reset and life tools",
-                icon = Icons.Rounded.EditNote,
-                badge = "MY DIARY",
-                testTag = "growth_spaces",
-                onClick = { onSelectSection("spaces") }
+                title = "Personal Growth",
+                subtitle = "Goals, challenges, vision board and achievements",
+                icon = Icons.Rounded.Favorite,
+                badge = "BLOOM",
+                testTag = "growth_personal",
+                onClick = { onSelectSection("personal") }
             )
         }
 
         item {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
 
             Text(
-                text = "Your progress doesn't have to be perfect to count. ♡",
+                text = "You're allowed to grow at your own pace. ♡",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
@@ -249,6 +281,118 @@ private fun GrowthHubCard(
 }
 
 @Composable
+private fun UniversityComingSoonContent() {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            SoftSectionHeader(
+                title = "My University",
+                subtitle = "Your academic life, organised in one place.",
+                scriptAccent = "one semester at a time",
+                pixelTag = "ACADEMIC HQ"
+            )
+        }
+
+        item {
+            PixelDiaryWindowCard(
+                title = "YOUR ACADEMIC SPACE",
+                icon = { PixelNotebookIcon(size = 18.dp) },
+                headerColor = MaterialTheme.journalColors.lavenderContainer,
+                containerColor = MaterialTheme.colorScheme.surface
+            ) {
+                Text(
+                    text = "Your university dashboard is the next thing we're building.",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    text = "It will be separate from your AI Engineering roadmap, with its own subjects, semester tracking, assignments, exams and academic progress.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        item {
+            UniversityFeatureCard(
+                icon = Icons.Rounded.MenuBook,
+                title = "My Subjects",
+                subtitle = "Organise courses, topics and lecture progress"
+            )
+        }
+
+        item {
+            UniversityFeatureCard(
+                icon = Icons.Rounded.Assignment,
+                title = "Assignments & Exams",
+                subtitle = "Keep deadlines, tasks and exam dates together"
+            )
+        }
+
+        item {
+            UniversityFeatureCard(
+                icon = Icons.Rounded.TrendingUp,
+                title = "Semester Progress",
+                subtitle = "Track credits, grades and your academic goals"
+            )
+        }
+    }
+}
+
+@Composable
+private fun UniversityFeatureCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String
+) {
+    JournalCard {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 52.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.journalColors.strawberryContainer,
+                modifier = Modifier.size(44.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            PixelTagBadge(text = "NEXT")
+        }
+    }
+}
+
+@Composable
 fun GrowthGoalsTabContent(
     data: SoftHotterAppData,
     onNavigate: (String) -> Unit
@@ -277,10 +421,10 @@ fun GrowthGoalsTabContent(
     ) {
         item {
             SoftSectionHeader(
-                title = "Personal Growth & Dreams",
-                subtitle = "Your 75-day era, vision board, study path & AURA ideas",
+                title = "Personal Growth",
+                subtitle = "Your goals, dreams and personal milestones",
                 scriptAccent = "bloom slowly",
-                pixelTag = "NOTEBOOK"
+                pixelTag = "MYSELF"
             )
         }
 
@@ -352,17 +496,6 @@ fun GrowthGoalsTabContent(
 
         item {
             GrowthDestinationCard(
-                title = "AURA Business Lab",
-                subtitle = "${data.auraItems.size} business hypotheses, experiments & roadmaps",
-                badgeText = "AURA LAB",
-                icon = Icons.Rounded.Storefront,
-                testTag = "growth_aura_lab",
-                onClick = { onNavigate(Routes.AURA_LAB) }
-            )
-        }
-
-        item {
-            GrowthDestinationCard(
                 title = "Career & Milestones",
                 subtitle = "${String.format("%.1fh", totalStudyHours)} AI study logged • ${data.achievements.size} milestones unlocked",
                 badgeText = "MILESTONES",
@@ -400,7 +533,7 @@ private fun GrowthDestinationCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        icon,
+                        imageVector = icon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -415,19 +548,19 @@ private fun GrowthDestinationCard(
                 Spacer(Modifier.height(4.dp))
 
                 Text(
-                    title,
+                    text = title,
                     style = MaterialTheme.typography.titleMedium
                 )
 
                 Text(
-                    subtitle,
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             Icon(
-                Icons.Rounded.ChevronRight,
+                imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
@@ -435,168 +568,4 @@ private fun GrowthDestinationCard(
     }
 }
 
-@Composable
-fun MoreSpacesContent(
-    onNavigate: (String) -> Unit
-) {
-    val featuredDiarySpaces = listOf(
-        Triple(
-            "Personal Journal",
-            "Daily reflections, gratitude & brain dumps",
-            Routes.JOURNAL to Icons.Rounded.Book
-        ),
-        Triple(
-            "Weekly Planner",
-            "Mon–Sun cute grid & weekly priorities",
-            Routes.PLANNER to Icons.Rounded.CalendarViewWeek
-        ),
-        Triple(
-            "Consistency Calendar",
-            "Review every logged day across your month",
-            Routes.PROGRESS_CALENDAR to Icons.Rounded.CalendarMonth
-        )
-    )
-
-    val extraSpaces = listOf(
-        Triple("Weekly Reset", Icons.Rounded.AutoFixHigh, Routes.WEEKLY_RESET),
-        Triple("Quick Capture", Icons.Rounded.Bolt, Routes.QUICK_CAPTURE),
-        Triple("Money Tracker", Icons.Rounded.Savings, Routes.MONEY),
-        Triple("Personal Library", Icons.AutoMirrored.Rounded.MenuBook, Routes.LIBRARY),
-        Triple("75-Day Challenge", Icons.Rounded.AutoAwesome, Routes.CHALLENGE),
-        Triple("Profile & Backup", Icons.Rounded.Settings, Routes.SETTINGS)
-    )
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .diaryPixelBackground(),
-        contentPadding = PaddingValues(SoftSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            SoftSectionHeader(
-                title = "Journal & Diary Spaces",
-                subtitle = "Your personal notebook pages, weekly spreads & life tools",
-                scriptAccent = "pink diary"
-            )
-        }
-
-        featuredDiarySpaces.forEach { (title, subtitle, routeIcon) ->
-            val (route, icon) = routeIcon
-
-            item(key = "featured_$route") {
-                BlushCard(
-                    onClick = { onNavigate(route) },
-                    modifier = Modifier.testTag("more_space_$route")
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = 48.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-
-                        Spacer(Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                title,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-
-                            Text(
-                                subtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        Icon(
-                            Icons.Rounded.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            DiaryDivider()
-
-            Text(
-                text = "MORE SPACES",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            Spacer(Modifier.height(6.dp))
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                extraSpaces.chunked(2).forEach { rowItems ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        rowItems.forEach { (label, icon, route) ->
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(
-                                    1.dp,
-                                    MaterialTheme.journalColors.cottonCandyBorder
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .defaultMinSize(minHeight = 52.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .clickable { onNavigate(route) }
-                                    .testTag("more_space_$route")
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(
-                                        horizontal = 12.dp,
-                                        vertical = 12.dp
-                                    ),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = icon,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-
-                                    Spacer(Modifier.width(8.dp))
-
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-
-                        if (rowItems.size == 1) {
-                            Spacer(Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-        }
-    }
-}
+`
