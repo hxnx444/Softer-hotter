@@ -57,7 +57,7 @@ fun Beyond75Screen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .diaryPixelBackground(),
         contentAlignment = Alignment.TopCenter
     ) {
         LazyColumn(

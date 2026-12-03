@@ -53,6 +53,7 @@ fun LibraryScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .diaryPixelBackground()
                 .padding(innerPadding)
         ) {
             Box(modifier = Modifier.padding(horizontal = SoftSpacing.lg, vertical = 8.dp)) {
@@ -73,7 +74,8 @@ fun LibraryScreen(
                     SoftSectionHeader(
                         title = if (activeKind == "BOOK") "Reading Shelf" else "Courses, Papers & Videos",
                         subtitle = "Track progress, favorite quotes, and notes",
-                        scriptAccent = "personal library"
+                        scriptAccent = "personal library",
+                        pixelTag = "LIBRARY"
                     )
                 }
 

@@ -49,7 +49,7 @@ fun WorkoutScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .diaryPixelBackground()
     ) {
         Box(
             modifier = Modifier
@@ -125,24 +125,33 @@ fun WorkoutScreen(
                         }
                         SoftSectionHeader(
                             title = "Schedule & Progress",
-                            subtitle = "Initial: Mon (A), Thu (A), Sat (B) • Fully editable"
+                            subtitle = "Initial: Mon (A), Thu (A), Sat (B) • Fully editable",
+                            pixelTag = "WORKOUT LOG"
                         )
-                        BlushCard {
+                        PixelDiaryWindowCard(
+                            title = "MOVEMENT_STATS.LOG",
+                            icon = { PixelDumbbellIcon(size = 18.dp) },
+                            headerColor = MaterialTheme.journalColors.peachContainer,
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceAround
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("Total Logged", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("${data.workoutLogs.size}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    PixelMicroLabel(text = "Total Logged")
+                                    Spacer(Modifier.height(4.dp))
+                                    PixelCounterLabel(text = "${data.workoutLogs.size}")
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("Last 7 Days", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("$weekLogs", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    PixelMicroLabel(text = "Last 7 Days")
+                                    Spacer(Modifier.height(4.dp))
+                                    PixelCounterLabel(text = "$weekLogs")
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("Last 30 Days", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text("$monthLogs", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    PixelMicroLabel(text = "Last 30 Days")
+                                    Spacer(Modifier.height(4.dp))
+                                    PixelCounterLabel(text = "$monthLogs")
                                 }
                             }
                         }

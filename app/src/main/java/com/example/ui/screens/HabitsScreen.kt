@@ -75,6 +75,7 @@ fun HabitsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .diaryPixelBackground()
                 .padding(innerPadding),
             contentPadding = PaddingValues(SoftSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -89,22 +90,32 @@ fun HabitsScreen(
 
             // Progress summary + day selector
             item {
-                BlushCard {
+                PixelDiaryWindowCard(
+                    title = "HABIT_METER.LOG",
+                    icon = { PixelFlowerIcon(size = 13.dp) },
+                    containerColor = MaterialTheme.colorScheme.surface
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("Selected Day", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${completedSet.size}/${filteredHabits.size} done", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            PixelMicroLabel(text = "Selected Day")
+                            Spacer(Modifier.height(3.dp))
+                            PixelCounterLabel(
+                                text = "${completedSet.size}/${filteredHabits.size} DONE",
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("7-Day Consistency", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("$weeklyRate%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                            PixelMicroLabel(text = "7-Day Rate")
+                            Spacer(Modifier.height(3.dp))
+                            PixelCounterLabel(text = "$weeklyRate%")
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("30-Day", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("$monthlyRate%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                            PixelMicroLabel(text = "30-Day Rate")
+                            Spacer(Modifier.height(3.dp))
+                            PixelCounterLabel(text = "$monthlyRate%")
                         }
                     }
                     Spacer(Modifier.height(10.dp))

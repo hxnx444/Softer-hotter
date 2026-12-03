@@ -28,10 +28,18 @@ val DancingScriptFamily = FontFamily(
     Font(R.font.dancing_script, FontWeight.SemiBold)
 )
 
-// Pixel font reserved strictly for tiny retro badges, counters, and decorative digital tags
+// Pixel font (Silkscreen) reserved for small retro labels, counters, decorative headings, and badges
 val PixelFontFamily = FontFamily(
     Font(R.font.silkscreen, FontWeight.Normal),
     Font(R.font.silkscreen, FontWeight.Bold)
+)
+
+val PixelMicroStyle = TextStyle(
+    fontFamily = PixelFontFamily,
+    fontWeight = FontWeight.Normal,
+    fontSize = 9.sp,
+    lineHeight = 12.sp,
+    letterSpacing = 0.6.sp
 )
 
 val PixelTagStyle = TextStyle(
@@ -39,15 +47,23 @@ val PixelTagStyle = TextStyle(
     fontWeight = FontWeight.Normal,
     fontSize = 10.sp,
     lineHeight = 13.sp,
-    letterSpacing = 0.6.sp
+    letterSpacing = 0.7.sp
+)
+
+val PixelWindowTitleStyle = TextStyle(
+    fontFamily = PixelFontFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 10.5.sp,
+    lineHeight = 14.sp,
+    letterSpacing = 1.0.sp
 )
 
 val PixelCounterStyle = TextStyle(
     fontFamily = PixelFontFamily,
     fontWeight = FontWeight.Bold,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    letterSpacing = 0.5.sp
+    fontSize = 13.sp,
+    lineHeight = 17.sp,
+    letterSpacing = 0.6.sp
 )
 
 val SoftHotterTypography = Typography(

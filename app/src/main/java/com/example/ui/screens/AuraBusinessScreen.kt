@@ -59,7 +59,7 @@ fun AuraBusinessScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .diaryPixelBackground()
     ) {
         Box(modifier = Modifier.padding(horizontal = SoftSpacing.lg, vertical = 8.dp)) {
             SoftSegmentedTabs(

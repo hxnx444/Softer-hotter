@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -71,7 +72,7 @@ fun MimiScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .diaryPixelBackground()
     ) {
         Surface(color = MaterialTheme.colorScheme.surface) {
             Column {
@@ -255,7 +256,7 @@ fun MimiScreen(
 
                     Surface(
                         color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.journalColors.cottonCandyBorder)
+                        border = BorderStroke(1.5.dp, MaterialTheme.journalColors.cottonCandyBorder)
                     ) {
                         Row(
                             modifier = Modifier
@@ -269,10 +270,12 @@ fun MimiScreen(
                                 placeholder = { Text("Talk to Mimi (${selectedMode.label})...") },
                                 singleLine = false,
                                 maxLines = 4,
-                                shape = RoundedCornerShape(22.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = MaterialTheme.journalColors.cottonCandyBorder
+                                    unfocusedBorderColor = MaterialTheme.journalColors.cottonCandyBorder,
+                                    focusedContainerColor = MaterialTheme.journalColors.strawberryContainer.copy(alpha = 0.25f),
+                                    unfocusedContainerColor = MaterialTheme.journalColors.strawberryContainer.copy(alpha = 0.18f)
                                 ),
                                 modifier = Modifier
                                     .weight(1f)
@@ -286,6 +289,7 @@ fun MimiScreen(
                                     mimiViewModel.sendChatMessage(prompt, data)
                                 },
                                 enabled = chatInput.isNotBlank() && !isChatStreaming,
+                                shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
                                     .size(48.dp)
                                     .testTag("mimi_send_chat_button")
@@ -400,14 +404,21 @@ fun MimiCompanionHeader(
                 .size(192)
                 .build()
         }
-        AsyncImage(
-            model = avatarRequest,
-            contentDescription = "Mimi avatar",
-            modifier = Modifier
-                .size(46.dp)
-                .clip(CircleShape),
-            contentScale = ContentScale.Crop
-        )
+        Box(modifier = Modifier.size(50.dp)) {
+            AsyncImage(
+                model = avatarRequest,
+                contentDescription = "Mimi avatar",
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp)),
+                contentScale = ContentScale.Crop
+            )
+            PixelHeartIcon(
+                size = 11.dp,
+                modifier = Modifier.align(Alignment.BottomEnd)
+            )
+        }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -427,21 +438,34 @@ fun MimiCompanionHeader(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        IconButton(
-            onClick = onOpenHistory,
-            modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("mimi_history_button")
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.journalColors.strawberryContainer,
+            border = BorderStroke(1.dp, MaterialTheme.journalColors.cottonCandyBorder)
         ) {
-            Icon(Icons.Rounded.History, contentDescription = "Conversation history", tint = MaterialTheme.colorScheme.primary)
+            IconButton(
+                onClick = onOpenHistory,
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .testTag("mimi_history_button")
+            ) {
+                Icon(Icons.Rounded.History, contentDescription = "Conversation history", tint = MaterialTheme.colorScheme.primary)
+            }
         }
-        IconButton(
-            onClick = onStartNewChat,
-            modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("mimi_new_chat_button")
+        Spacer(Modifier.width(6.dp))
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.journalColors.lavenderContainer,
+            border = BorderStroke(1.dp, MaterialTheme.journalColors.cottonCandyBorder)
         ) {
-            Icon(Icons.Rounded.AddComment, contentDescription = "Start new conversation", tint = MaterialTheme.colorScheme.primary)
+            IconButton(
+                onClick = onStartNewChat,
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .testTag("mimi_new_chat_button")
+            ) {
+                Icon(Icons.Rounded.AddComment, contentDescription = "Start new conversation", tint = MaterialTheme.journalColors.onLavenderContainer)
+            }
         }
     }
 }
@@ -453,7 +477,13 @@ private fun MimiChatEmptyGreetingCard(
     dailyIntention: String,
     onPromptClick: (String) -> Unit
 ) {
-    BlushCard(contentPadding = SoftSpacing.lg) {
+    PixelDiaryWindowCard(
+        title = "MIMI_CHAT.EXE",
+        icon = { PixelComputerIcon(size = 15.dp) },
+        headerColor = MaterialTheme.journalColors.strawberryContainer,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentPadding = SoftSpacing.lg
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val context = LocalContext.current
             val avatarRequest = remember(context) {
@@ -466,8 +496,9 @@ private fun MimiChatEmptyGreetingCard(
                 model = avatarRequest,
                 contentDescription = "Mimi companion",
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape),
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(1.8.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp)),
                 contentScale = ContentScale.Crop
             )
             Spacer(Modifier.width(12.dp))
@@ -488,8 +519,12 @@ private fun MimiChatEmptyGreetingCard(
         if (dailyIntention.isNotBlank()) {
             Spacer(Modifier.height(10.dp))
             Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surface
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.journalColors.strawberryContainer.copy(alpha = 0.55f),
+                modifier = Modifier.pixelDottedBorder(
+                    color = MaterialTheme.journalColors.cottonCandyBorder,
+                    cornerRadius = 12.dp
+                )
             ) {
                 Text(
                     text = "Today's intention: \"$dailyIntention\"",
@@ -500,18 +535,24 @@ private fun MimiChatEmptyGreetingCard(
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text("Try asking:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            PixelStarIcon(size = 11.dp)
+            PixelMicroLabel(text = "Try asking Mimi", color = MaterialTheme.colorScheme.primary)
+        }
         Spacer(Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             mode.starterPrompts.forEachIndexed { idx, prompt ->
                 Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.journalColors.cottonCandyBorder),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.journalColors.strawberryContainer.copy(alpha = 0.45f),
+                    border = BorderStroke(1.2.dp, MaterialTheme.journalColors.cottonCandyBorder),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp)
-                        .clip(MaterialTheme.shapes.small)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { onPromptClick(prompt) }
                         .testTag("mimi_starter_prompt_$idx")
                 ) {

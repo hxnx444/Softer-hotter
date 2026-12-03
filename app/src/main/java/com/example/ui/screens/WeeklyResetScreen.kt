@@ -95,7 +95,7 @@ fun WeeklyResetScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .diaryPixelBackground(),
         contentAlignment = Alignment.TopCenter
     ) {
         LazyColumn(

@@ -73,7 +73,7 @@ fun WeeklyPlannerScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .diaryPixelBackground()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 12.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally

@@ -61,6 +61,7 @@ fun MoneyTrackerScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .diaryPixelBackground()
                 .padding(innerPadding),
             contentPadding = PaddingValues(SoftSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -69,7 +70,8 @@ fun MoneyTrackerScreen(
                 SoftSectionHeader(
                     title = "Personal Money Tracker",
                     subtitle = "Personal finances only (kept strictly separate from AURA Business Lab)",
-                    scriptAccent = "personal budget"
+                    scriptAccent = "personal budget",
+                    pixelTag = "BUDGET"
                 )
             }
 

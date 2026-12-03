@@ -71,6 +71,7 @@ fun VisionBoardScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .diaryPixelBackground()
                 .padding(innerPadding),
             contentPadding = PaddingValues(SoftSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -79,7 +80,8 @@ fun VisionBoardScreen(
                 SoftSectionHeader(
                     title = "Vision Board",
                     subtitle = "Goals, affirmations, inspiration photos & personal notes",
-                    scriptAccent = "dream & become"
+                    scriptAccent = "dream & become",
+                    pixelTag = "VISION"
                 )
             }
 

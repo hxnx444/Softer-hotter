@@ -34,7 +34,7 @@ fun FaithScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .diaryPixelBackground()
     ) {
         Box(
             modifier = Modifier
@@ -83,23 +83,31 @@ fun QuranTabContent(
             SoftSectionHeader(
                 title = "Daily Quran",
                 subtitle = "Gentle daily pages & your saved mushaf bookmark",
-                scriptAccent = "heart anchor"
+                scriptAccent = "heart anchor",
+                pixelTag = "FAITH"
             )
         }
 
         item {
-            BlushCard(modifier = Modifier.testTag("quran_hero_card")) {
+            PixelDiaryWindowCard(
+                title = "QURAN_LOG.DAT",
+                icon = { PixelCrescentIcon(size = 15.dp) },
+                headerColor = com.example.ui.theme.PixelBabyBlue.copy(alpha = 0.72f),
+                containerColor = MaterialTheme.colorScheme.surface,
+                headerEndBadge = {
+                    PixelTagBadge(
+                        text = if (pagesToday >= goal) "GOAL MET" else "$pagesToday/$goal PAGES TODAY",
+                        showHeart = true
+                    )
+                },
+                modifier = Modifier.testTag("quran_hero_card")
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        PixelTagBadge(
-                            text = if (pagesToday >= goal) "GOAL MET" else "$pagesToday/$goal PAGES TODAY",
-                            showHeart = true
-                        )
-                        Spacer(Modifier.height(8.dp))
                         Text(
                             text = "$pagesToday of $goal pages today",
                             style = MaterialTheme.typography.headlineSmall,
@@ -115,7 +123,7 @@ fun QuranTabContent(
                     PixelBowIcon()
                 }
                 Spacer(Modifier.height(12.dp))
-                PixelProgressBar(progress = progressRatio, height = 14.dp, segments = 10)
+                PixelProgressBar(progress = progressRatio, height = 15.dp, segments = 10)
                 Spacer(Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -123,6 +131,7 @@ fun QuranTabContent(
                 ) {
                     FilledTonalButton(
                         onClick = { onLogPages(1) },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
                             .defaultMinSize(minHeight = 48.dp)
@@ -134,6 +143,7 @@ fun QuranTabContent(
                     }
                     FilledTonalButton(
                         onClick = { onLogPages(2) },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
                             .defaultMinSize(minHeight = 48.dp)
@@ -143,6 +153,7 @@ fun QuranTabContent(
                     }
                     Button(
                         onClick = { onLogPages(5) },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
                             .defaultMinSize(minHeight = 48.dp)
@@ -153,6 +164,7 @@ fun QuranTabContent(
                     OutlinedButton(
                         onClick = { onLogPages(-1) },
                         enabled = pagesToday > 0,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
                             .testTag("quran_minus_1_page")
@@ -164,7 +176,10 @@ fun QuranTabContent(
         }
 
         item {
-            JournalCard(modifier = Modifier.testTag("quran_bookmark_card")) {
+            JournalCard(
+                dottedBorder = true,
+                modifier = Modifier.testTag("quran_bookmark_card")
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

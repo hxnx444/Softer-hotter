@@ -551,4 +551,87 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("more_space_${Routes.JOURNAL}").performScrollTo().performClick()
         assertEquals(Routes.JOURNAL, navigatedRoute)
     }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w411dp-h915dp-420dpi")
+    fun `home screen keeps progress consistent with selected date without mixing today quran`() {
+        val today = LocalDate.now()
+        val otherDate = if (today.dayOfWeek == java.time.DayOfWeek.MONDAY) {
+            today.plusDays(1)
+        } else {
+            today.minusDays(1)
+        }
+        val otherShort = otherDate.format(java.time.format.DateTimeFormatter.ofPattern("MMM d"))
+
+        val data = SoftHotterAppData(
+            profile = UserProfile(
+                displayName = "Hannah",
+                challengeStartDate = today.minusDays(10).toString(),
+                challengeEndDate = today.plusDays(64).toString(),
+                locationName = "Alexandria, Egypt"
+            ),
+            habits = listOf(
+                Habit(id = "h1", title = "Morning Hydration", category = "Health", active = true)
+            ),
+            habitLogs = listOf(
+                HabitLog(id = "hl_today", date = today.toString(), habitId = "h1", completed = true)
+            ),
+            salahLogs = listOf(
+                SalahLog(id = today.toString(), date = today.toString(), fajr = true),
+                SalahLog(
+                    id = otherDate.toString(),
+                    date = otherDate.toString(),
+                    fajr = true,
+                    dhuhr = true,
+                    asr = true,
+                    maghrib = true
+                )
+            ),
+            quranProgress = QuranProgress(
+                dailyPagesGoal = 4,
+                pagesReadToday = 2,
+                totalPagesRead = 20,
+                currentSurah = "Al-Baqarah",
+                currentAyah = 45,
+                lastReadDate = today.toString()
+            )
+        )
+
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(baseDensity.density, fontScale = 1.35f)
+            ) {
+                SoftHotterTheme(darkTheme = false) {
+                    HomeScreenContent(
+                        data = data,
+                        onToggleHabit = { _, _, _ -> },
+                        onToggleSelfCare = { _, _, _ -> },
+                        onTogglePlannerTask = {},
+                        onAddPriorityTask = { _, _, _, _ -> },
+                        onAddQuickCapture = { _, _ -> },
+                        onNavigate = {}
+                    )
+                }
+            }
+        }
+        composeTestRule.mainClock.advanceTimeByFrame()
+        composeTestRule.mainClock.advanceTimeByFrame()
+
+        // Switch to another date in the weekly strip
+        composeTestRule.onNodeWithTag("week_strip_day_$otherDate").performScrollTo().performClick()
+        composeTestRule.mainClock.advanceTimeByFrame()
+        composeTestRule.mainClock.advanceTimeByFrame()
+
+        // Progress reflects selected date's habits (0/1) & salah (4/5 -> 40%) without mixing today's Quran
+        composeTestRule.onNodeWithText("40%").assertIsDisplayed()
+        composeTestRule.onNodeWithText("HABITS 0/1", ignoreCase = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("SALAH 4/5", ignoreCase = true).assertIsDisplayed()
+
+        // Faith card explicitly distinguishes today's live prayer & Quran from selectedDate salah
+        composeTestRule.onNodeWithTag("home_prayer_card").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("$otherShort: 4/5").assertIsDisplayed()
+        composeTestRule.onNodeWithText("TODAY 2/4P", ignoreCase = true).assertIsDisplayed()
+    }
 }

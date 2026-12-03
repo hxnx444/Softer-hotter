@@ -51,7 +51,7 @@ fun SalahScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .diaryPixelBackground()
     ) {
         Box(
             modifier = Modifier
@@ -135,7 +135,15 @@ fun SalahPrayersTabContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            BlushCard {
+            PixelDiaryWindowCard(
+                title = "SALAH_CLOCK.DAT",
+                icon = { PixelCrescentIcon(size = 15.dp) },
+                headerColor = MaterialTheme.journalColors.babyBlueContainer,
+                containerColor = MaterialTheme.colorScheme.surface,
+                headerEndBadge = {
+                    PixelTagBadge(text = "${todayLog?.completedCount() ?: 0}/5 SALAH", showHeart = true)
+                }
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -144,21 +152,26 @@ fun SalahPrayersTabContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(data.profile.locationName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         Text("Next: ${nextPrayer.prayer.displayName} (${nextPrayer.prayer.arabicName})", style = MaterialTheme.typography.headlineSmall)
-                        Text(
-                            text = "${PrayerTimeCalculator.formatPrayerTime(nextPrayer.time, data.profile.use24HourTime)} • in ${nextPrayer.formattedCountdown()}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Spacer(Modifier.height(2.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = PrayerTimeCalculator.formatPrayerTime(nextPrayer.time, data.profile.use24HourTime),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            PixelCounterLabel(
+                                text = "in ${nextPrayer.formattedCountdown()}",
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Spacer(Modifier.height(2.dp))
                         Text(
                             text = "Sunrise: ${PrayerTimeCalculator.formatPrayerTime(todayTimes.sunrise, data.profile.use24HourTime)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        DelicateBowDecoration()
-                        PixelTagBadge(text = "${todayLog?.completedCount() ?: 0}/5 SALAH", showHeart = true)
-                    }
+                    DelicateBowDecoration()
                 }
             }
         }

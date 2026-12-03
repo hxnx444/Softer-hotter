@@ -26,6 +26,7 @@ import coil.compose.AsyncImage
 import com.example.model.JournalEntry
 import com.example.ui.components.*
 import com.example.ui.theme.SoftSpacing
+import com.example.ui.theme.journalColors
 import com.example.ui.viewmodel.MimiViewModel
 import com.example.ui.viewmodel.SoftHotterAppData
 import com.example.ui.viewmodel.SoftHotterViewModel
@@ -65,7 +66,7 @@ fun JournalScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .diaryPixelBackground(),
         contentAlignment = Alignment.TopCenter
     ) {
         LazyColumn(
@@ -93,12 +94,21 @@ fun JournalScreen(
 
             if (!promptSuggestion.isNullOrBlank()) {
                 item {
-                    BlushCard {
-                        Text(
-                            text = "Mimi's Reflection Prompt",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                    JournalCard(
+                        dottedBorder = true,
+                        containerColor = MaterialTheme.journalColors.strawberryContainer
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            PixelHeartIcon(size = 11.dp)
+                            Text(
+                                text = "Mimi's Reflection Prompt",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                         Spacer(Modifier.height(4.dp))
                         Text(promptSuggestion!!, style = MaterialTheme.typography.bodyMedium)
                     }

@@ -7,12 +7,12 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -46,6 +46,8 @@ import com.example.ui.components.SoftBadgeTone
 import com.example.ui.components.SoftConfirmDialog
 import com.example.ui.components.SoftEmptyState
 import com.example.ui.components.SoftTextField
+import com.example.ui.theme.PixelMicroStyle
+import com.example.ui.theme.PixelTagStyle
 import com.example.ui.theme.SoftSpacing
 import com.example.ui.theme.journalColors
 import java.text.SimpleDateFormat
@@ -92,15 +94,16 @@ fun MimiTypingIndicator(modifier: Modifier = Modifier) {
             model = avatarRequest,
             contentDescription = "Mimi typing",
             modifier = Modifier
-                .size(28.dp)
-                .clip(CircleShape),
+                .size(30.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp)),
             contentScale = ContentScale.Crop
         )
         Spacer(Modifier.width(8.dp))
         Surface(
-            shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 6.dp),
-            color = MaterialTheme.journalColors.blushCard,
-            border = BorderStroke(1.dp, MaterialTheme.journalColors.cottonCandyBorder)
+            shape = RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.5.dp, MaterialTheme.journalColors.cottonCandyBorder)
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -112,14 +115,14 @@ fun MimiTypingIndicator(modifier: Modifier = Modifier) {
                         modifier = Modifier
                             .size(7.dp)
                             .alpha(alphaVal)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(2.dp))
                             .background(MaterialTheme.colorScheme.primary)
                     )
                 }
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = "Mimi is writing...",
-                    style = MaterialTheme.typography.labelMedium,
+                    text = "MIMI IS WRITING...",
+                    style = PixelMicroStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -161,8 +164,9 @@ fun MimiMessageBubble(
                     model = avatarRequest,
                     contentDescription = "Mimi avatar",
                     modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape),
+                        .size(30.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp)),
                     contentScale = ContentScale.Crop
                 )
                 Spacer(Modifier.width(8.dp))
@@ -170,16 +174,20 @@ fun MimiMessageBubble(
 
             Surface(
                 shape = if (message.isUser) {
-                    RoundedCornerShape(18.dp, 18.dp, 6.dp, 18.dp)
+                    RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp)
                 } else {
-                    RoundedCornerShape(18.dp, 18.dp, 18.dp, 6.dp)
+                    RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
                 },
                 color = if (message.isUser) {
                     MaterialTheme.colorScheme.primary
                 } else {
-                    MaterialTheme.journalColors.blushCard.copy(alpha = 0.85f)
+                    MaterialTheme.colorScheme.surface
                 },
-                border = if (message.isUser) null else BorderStroke(1.dp, MaterialTheme.journalColors.cottonCandyBorder),
+                border = if (message.isUser) {
+                    BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary)
+                } else {
+                    BorderStroke(1.5.dp, MaterialTheme.journalColors.cottonCandyBorder)
+                },
                 modifier = Modifier.widthIn(max = 310.dp)
             ) {
                 Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -190,33 +198,27 @@ fun MimiMessageBubble(
                         ) {
                             PixelHeartIcon(size = 10.dp)
                             Text(
-                                text = "Mimi",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                text = "MIMI • ${modeLabel.uppercase()}",
+                                style = PixelTagStyle,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            Text(
-                                text = "• $modeLabel",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(5.dp))
                     }
 
                     Text(
                         text = message.text.ifBlank { "..." },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (message.isUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.journalColors.onBlushCard
+                        color = if (message.isUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onBackground
                     )
 
                     if (timeLabel.isNotBlank()) {
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(5.dp))
                         Text(
-                            text = timeLabel,
-                            style = MaterialTheme.typography.labelSmall,
+                            text = timeLabel.uppercase(),
+                            style = PixelMicroStyle,
                             color = if (message.isUser) {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f)
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f)
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             }
@@ -512,7 +514,7 @@ fun MimiThreadHistorySheet(
                             color = if (isActive) {
                                 MaterialTheme.journalColors.blushCard
                             } else {
-                                MaterialTheme.colorScheme.background
+                                MaterialTheme.journalColors.pixelWhite
                             },
                             border = BorderStroke(
                                 1.dp,

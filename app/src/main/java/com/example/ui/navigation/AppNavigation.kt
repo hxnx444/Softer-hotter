@@ -34,7 +34,10 @@ import com.example.notifications.MimiReminderScheduler
 import com.example.notifications.SalahAlarmScheduler
 import com.example.ui.components.PixelNavIcon
 import com.example.ui.components.PixelNavKind
+import com.example.ui.components.PixelStarIcon
+import com.example.ui.components.diaryPixelBackground
 import com.example.ui.screens.*
+import com.example.ui.theme.PixelTagStyle
 import com.example.ui.theme.SoftHotterTheme
 import com.example.ui.theme.journalColors
 import com.example.ui.viewmodel.DataUiState
@@ -122,7 +125,7 @@ fun SoftHotterRoot() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background),
+                        .diaryPixelBackground(),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
@@ -154,7 +157,7 @@ fun SoftHotterRoot() {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.background),
+                                .diaryPixelBackground(),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -218,13 +221,13 @@ private fun AuthenticatedJournalShell(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
+                    .diaryPixelBackground(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
                     Spacer(Modifier.height(12.dp))
-                    Text("Opening your pink diary...", style = MaterialTheme.typography.bodyMedium)
+                    Text("Opening your pink diary...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground)
                 }
             }
         }
@@ -233,7 +236,7 @@ private fun AuthenticatedJournalShell(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
+                    .diaryPixelBackground()
                     .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -365,39 +368,52 @@ private fun JournalNavHostScaffold(
         val isWide = maxWidth >= 600.dp
 
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 if (routeTitle != null) {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                text = routeTitle,
-                                style = MaterialTheme.typography.titleLarge,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                    Column {
+                        TopAppBar(
+                            title = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    PixelStarIcon(size = 13.dp)
+                                    Text(
+                                        text = routeTitle,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            },
+                            navigationIcon = {
+                                IconButton(
+                                    onClick = { navController.popBackStack() },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("top_back_button")
+                                ) {
+                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                                }
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.surface
                             )
-                        },
-                        navigationIcon = {
-                            IconButton(
-                                onClick = { navController.popBackStack() },
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("top_back_button")
-                            ) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface
                         )
-                    )
+                        HorizontalDivider(
+                            thickness = 1.5.dp,
+                            color = MaterialTheme.journalColors.cottonCandyBorder
+                        )
+                    }
                 }
             },
             bottomBar = {
                 if (!isWide) {
                     Surface(
                         color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.journalColors.cottonCandyBorder)
+                        border = BorderStroke(1.5.dp, MaterialTheme.journalColors.cottonCandyBorder)
                     ) {
                         NavigationBar(
                             containerColor = Color.Transparent,
@@ -417,7 +433,7 @@ private fun JournalNavHostScaffold(
                                     label = {
                                         Text(
                                             text = tab.label,
-                                            style = MaterialTheme.typography.labelSmall,
+                                            style = if (selected) PixelTagStyle else MaterialTheme.typography.labelSmall,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -426,7 +442,7 @@ private fun JournalNavHostScaffold(
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = MaterialTheme.journalColors.strawberryContainer,
+                                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     ),
@@ -441,6 +457,7 @@ private fun JournalNavHostScaffold(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
+                    .diaryPixelBackground()
                     .padding(innerPadding)
             ) {
                 if (isWide) {
@@ -453,7 +470,7 @@ private fun JournalNavHostScaffold(
                                 icon = { PixelNavIcon(kind = tab.kind, selected = selected) },
                                 label = { Text(tab.label, maxLines = 1) },
                                 colors = NavigationRailItemDefaults.colors(
-                                    indicatorColor = MaterialTheme.journalColors.strawberryContainer,
+                                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
                                     selectedTextColor = MaterialTheme.colorScheme.primary
                                 )
                             )

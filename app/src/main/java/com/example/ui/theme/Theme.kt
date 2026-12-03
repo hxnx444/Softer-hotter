@@ -22,6 +22,7 @@ data class JournalExtendedColors(
     val onStrawberryContainer: Color,
     val bubblegumAccent: Color,
     val cottonCandyBorder: Color,
+    val pixelWhite: Color,
     val sageContainer: Color,
     val onSageContainer: Color,
     val peachContainer: Color,
@@ -30,7 +31,10 @@ data class JournalExtendedColors(
     val onLavenderContainer: Color,
     val babyBlueContainer: Color,
     val onBabyBlueContainer: Color,
-    val hairlineBorder: Color
+    val hairlineBorder: Color,
+    val pixelShadow: Color,
+    val pixelWindowBar: Color,
+    val pixelDotGrid: Color
 )
 
 object SoftSpacing {
@@ -42,12 +46,13 @@ object SoftSpacing {
 }
 
 private val LightExtendedColors = JournalExtendedColors(
-    blushCard = SoftPink,
+    blushCard = StrawberryMilk,
     onBlushCard = DeepBerryBrown,
     strawberryContainer = StrawberryMilk,
     onStrawberryContainer = DeepCherry,
     bubblegumAccent = BubblegumPink,
-    cottonCandyBorder = CottonCandy,
+    cottonCandyBorder = CottonCandyBorder,
+    pixelWhite = PixelWhite,
     sageContainer = PixelMintSage,
     onSageContainer = PixelMintSageText,
     peachContainer = PixelPeachCream,
@@ -56,16 +61,20 @@ private val LightExtendedColors = JournalExtendedColors(
     onLavenderContainer = PixelLavenderText,
     babyBlueContainer = PixelBabyBlue,
     onBabyBlueContainer = PixelBabyBlueText,
-    hairlineBorder = CottonCandyBorder
+    hairlineBorder = CottonCandyBorder,
+    pixelShadow = DeepCherry.copy(alpha = 0.34f),
+    pixelWindowBar = CottonCandy,
+    pixelDotGrid = PixelDotGridLight
 )
 
 private val DarkExtendedColors = JournalExtendedColors(
     blushCard = DarkDiarySurfaceVariant,
     onBlushCard = DarkDiaryText,
-    strawberryContainer = Color(0xFF4F283B),
+    strawberryContainer = Color(0xFF4F263B),
     onStrawberryContainer = CottonCandy,
     bubblegumAccent = BubblegumPink,
     cottonCandyBorder = DarkDiaryBorder,
+    pixelWhite = Color(0xFF3C2331),
     sageContainer = DarkPixelSage,
     onSageContainer = DarkPixelSageText,
     peachContainer = DarkPixelPeach,
@@ -74,7 +83,10 @@ private val DarkExtendedColors = JournalExtendedColors(
     onLavenderContainer = DarkPixelLavenderText,
     babyBlueContainer = DarkPixelBabyBlue,
     onBabyBlueContainer = DarkPixelBabyBlueText,
-    hairlineBorder = DarkDiaryBorder
+    hairlineBorder = DarkDiaryBorder,
+    pixelShadow = Color(0xFF170B12),
+    pixelWindowBar = Color(0xFF4A273B),
+    pixelDotGrid = DarkPixelDotGrid
 )
 
 val LocalJournalColors = staticCompositionLocalOf { LightExtendedColors }
@@ -87,61 +99,78 @@ private val SoftLightColorScheme = lightColorScheme(
     onPrimary = Color.White,
     primaryContainer = StrawberryMilk,
     onPrimaryContainer = DeepCherry,
+
     secondary = BubblegumPink,
-    onSecondary = Color.White,
+    onSecondary = DeepBerryBrown,
     secondaryContainer = CottonCandy,
     onSecondaryContainer = DeepBerryBrown,
+
     tertiary = PixelLavender,
     onTertiary = PixelLavenderText,
     tertiaryContainer = PixelBabyBlue,
     onTertiaryContainer = PixelBabyBlueText,
-    background = SoftCream,
+
+    // Main bubblegum-pink diary background
+    background = BubblegumPink,
     onBackground = DeepBerryBrown,
-    surface = DiaryPaperWhite,
+
+    // Strawberry-milk cards
+    surface = StrawberryMilk,
     onSurface = DeepBerryBrown,
-    surfaceVariant = SoftPink,
-    onSurfaceVariant = MutedMauve,
+
+    // Cotton-candy secondary surfaces
+    surfaceVariant = CottonCandy,
+    onSurfaceVariant = DeepBerryBrown,
+
     outline = CottonCandyBorder,
     outlineVariant = PlannerPixelLine,
-    error = Color(0xFFC13B5E),
+
+    error = Color(0xFFC1355C),
     onError = Color.White,
-    errorContainer = Color(0xFFFFDCE6),
-    onErrorContainer = Color(0xFF6B1830)
+    errorContainer = Color(0xFFFFD9E5),
+    onErrorContainer = Color(0xFF6B1630)
 )
 
 private val SoftDarkColorScheme = darkColorScheme(
     primary = BubblegumPink,
-    onPrimary = Color(0xFF3E1024),
-    primaryContainer = Color(0xFF56283E),
+    onPrimary = Color(0xFF3E0F24),
+    primaryContainer = Color(0xFF57263F),
     onPrimaryContainer = DarkDiaryText,
+
     secondary = CottonCandy,
-    onSecondary = Color(0xFF3E1024),
+    onSecondary = Color(0xFF3E0F24),
     secondaryContainer = DarkDiarySurfaceVariant,
     onSecondaryContainer = DarkDiaryText,
+
     tertiary = DarkPixelLavender,
     onTertiary = DarkPixelLavenderText,
     tertiaryContainer = DarkPixelBabyBlue,
     onTertiaryContainer = DarkPixelBabyBlueText,
+
     background = DarkDiaryBg,
     onBackground = DarkDiaryText,
+
     surface = DarkDiarySurface,
     onSurface = DarkDiaryText,
+
     surfaceVariant = DarkDiarySurfaceVariant,
     onSurfaceVariant = DarkDiaryTextMuted,
+
     outline = DarkDiaryBorder,
     outlineVariant = DarkDiaryBorder,
-    error = Color(0xFFFF98B0),
+
+    error = Color(0xFFFF98B4),
     onError = Color(0xFF471222),
-    errorContainer = Color(0xFF5E2233),
-    onErrorContainer = Color(0xFFFFDFE6)
+    errorContainer = Color(0xFF5E2235),
+    onErrorContainer = Color(0xFFFFDFE8)
 )
 
 val SoftHotterShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable

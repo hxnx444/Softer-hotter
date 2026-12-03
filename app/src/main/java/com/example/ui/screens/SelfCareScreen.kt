@@ -71,6 +71,7 @@ fun SelfCareScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .diaryPixelBackground()
                 .padding(innerPadding)
         ) {
             if (subsections.size > 1) {
@@ -98,6 +99,7 @@ fun SelfCareScreen(
                         title = subsections[selectedSubIdx].second,
                         subtitle = "Tailor every step, product, and reflection to your skin & hair",
                         scriptAccent = "soft rituals",
+                        pixelTag = "SELF-CARE",
                         action = {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedButton(
@@ -201,9 +203,9 @@ fun SelfCareScreen(
                     }
                 } else {
                     items(products, key = { it.id }) { prod ->
-                        JournalCard(onClick = { editingItem = prod }) {
+                        JournalCard(dottedBorder = true, onClick = { editingItem = prod }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                PixelSparkleBottleIcon(size = 22.dp)
                                 Spacer(Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(prod.title, style = MaterialTheme.typography.titleSmall)

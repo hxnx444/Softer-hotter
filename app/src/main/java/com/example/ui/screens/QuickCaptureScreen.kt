@@ -58,6 +58,7 @@ fun QuickCaptureScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .diaryPixelBackground()
                 .padding(innerPadding),
             contentPadding = PaddingValues(SoftSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -66,7 +67,8 @@ fun QuickCaptureScreen(
                 SoftSectionHeader(
                     title = "Quick Capture Inbox",
                     subtitle = "Save thoughts instantly—Mimi suggests, you approve moves",
-                    scriptAccent = "inbox"
+                    scriptAccent = "inbox",
+                    pixelTag = "CAPTURE"
                 )
             }
 

@@ -58,7 +58,7 @@ fun ChallengeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .diaryPixelBackground(),
         contentAlignment = Alignment.TopCenter
     ) {
         LazyColumn(
@@ -78,7 +78,16 @@ fun ChallengeScreen(
 
             // Hero Progress Card
             item {
-                BlushCard(modifier = Modifier.testTag("challenge_hero_card")) {
+                PixelDiaryWindowCard(
+                    title = "CHALLENGE_LOG.DAT",
+                    icon = { PixelDiaryBookIcon(size = 15.dp) },
+                    headerColor = MaterialTheme.journalColors.strawberryContainer,
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    headerEndBadge = {
+                        PixelCounterLabel(text = "${summary.elapsedProgressPercent}%")
+                    },
+                    modifier = Modifier.testTag("challenge_hero_card")
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -100,7 +109,7 @@ fun ChallengeScreen(
                         DelicateBowDecoration()
                     }
                     Spacer(Modifier.height(12.dp))
-                    SoftProgressBar(progress = summary.elapsedProgressPercent / 100f, height = 10.dp)
+                    SoftProgressBar(progress = summary.elapsedProgressPercent / 100f, height = 14.dp)
                     Spacer(Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -165,17 +174,17 @@ fun ChallengeScreen(
                                     val isFuture = date.isAfter(today)
 
                                     Surface(
-                                        shape = CircleShape,
+                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
                                         color = when {
                                             isActive -> MaterialTheme.colorScheme.primary
                                             isFuture -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                                             else -> MaterialTheme.journalColors.blushCard
                                         },
-                                        border = if (isToday) BorderStroke(2.dp, MaterialTheme.colorScheme.onBackground) else null,
+                                        border = if (isToday) BorderStroke(2.dp, MaterialTheme.colorScheme.onBackground) else BorderStroke(0.75.dp, MaterialTheme.journalColors.cottonCandyBorder.copy(alpha = 0.55f)),
                                         modifier = Modifier
                                             .weight(1f)
                                             .aspectRatio(1f)
-                                            .clip(CircleShape)
+                                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(

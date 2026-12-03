@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.SoftSegmentedTabs
+import com.example.ui.components.diaryPixelBackground
 import com.example.ui.theme.SoftSpacing
 import com.example.ui.viewmodel.SoftHotterAppData
 import com.example.ui.viewmodel.SoftHotterViewModel
@@ -21,7 +22,7 @@ fun WellnessScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .diaryPixelBackground()
     ) {
         Box(
             modifier = Modifier

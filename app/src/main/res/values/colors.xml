@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="warm_ivory">#FFFFF7F6</color>
-    <color name="soft_white">#FFFFFCFC</color>
-    <color name="pale_blush">#FFFCEAEF</color>
-    <color name="dusty_rose">#FFE6A4B4</color>
-    <color name="muted_cherry">#FFC86D85</color>
-    <color name="warm_charcoal">#FF3A2D32</color>
-    <color name="dark_plum_bg">#FF22181C</color>
+    <color name="bubblegum_pink">#FFFF83B7</color>
+    <color name="strawberry_milk">#FFFFE0EC</color>
+    <color name="cotton_candy">#FFFFB5D0</color>
+    <color name="raspberry">#FFDA4F88</color>
+    <color name="deep_berry">#FF49323F</color>
+    <color name="pixel_white">#FFFFF9F5</color>
+    <color name="dark_plum_bg">#FF23141D</color>
 </resources>
