@@ -1,3 +1,4 @@
+```kotlin
 package com.example.ui.viewmodel
 
 import android.content.Context
@@ -132,6 +133,7 @@ class SoftHotterViewModel(
     ) { topics, logs, projects, career, auraItems ->
         CareerSlice(topics, logs, projects, career, auraItems)
     }
+
     private val universityFlow = combine(
         stream("universityProfile", UniversityProfile::class.java),
         stream("universitySemesters", UniversitySemester::class.java),
@@ -145,6 +147,7 @@ class SoftHotterViewModel(
             assessments = assessments
         )
     }
+
     private val archiveFlow = combine(
         stream("auraRoadmap", AuraRoadmapItem::class.java),
         stream("auraFinances", AuraFinance::class.java),
@@ -160,26 +163,44 @@ class SoftHotterViewModel(
         stream("mimiThreads", MimiConversationThread::class.java)
     ) { settings, memories, threads ->
         MimiDataSlice(
-            preferences = settings.firstOrNull { it.id == "preferences" } ?: settings.firstOrNull() ?: MimiPreferences(),
+            preferences = settings.firstOrNull { it.id == "preferences" }
+                ?: settings.firstOrNull()
+                ?: MimiPreferences(),
             memories = memories.sortedByDescending { it.createdAt?.seconds ?: 0L },
             threads = threads.sortedByDescending { it.lastMessageAtMs }
         )
     }
 
     private val quranFlow = stream("quranProgress", QuranProgress::class.java)
-        .map { list -> list.firstOrNull { it.id == "tracker" } ?: list.firstOrNull() ?: QuranProgress() }
+        .map { list ->
+            list.firstOrNull { it.id == "tracker" }
+                ?: list.firstOrNull()
+                ?: QuranProgress()
+        }
 
     val uiState: StateFlow<DataUiState> = combine(
         coreFlow,
         wellnessFlow,
         plannerAndLifeFlow,
         extrasFlow,
-        combine(careerFlow, archiveFlow, mimiDataFlow, quranFlow) { c, a, m, q ->
-            QuadData(c, a, m, q)
+        combine(careerFlow, archiveFlow, mimiDataFlow, quranFlow, universityFlow) { c, a, m, q, u ->
+            QuadData(c, a, m, q, u)
         }
-    ) { core, wellness, pl, ex, (career, archive, mimiSlice, quran) ->
+    ) { core, wellness, pl, ex, combined ->
+        val career = combined.career
+        val archive = combined.archive
+        val mimiSlice = combined.mimi
+        val quran = combined.quran
+        val university = combined.university
+
         val data = SoftHotterAppData(
             profile = core.profile,
+
+            universityProfile = university.profile,
+            universitySemesters = university.semesters.sortedBy { it.sortOrder },
+            universitySubjects = university.subjects.sortedBy { it.sortOrder },
+            universityAssessments = university.assessments.sortedBy { it.dueDate },
+
             habits = core.habits.sortedBy { it.sortOrder },
             habitLogs = core.habitLogs,
             workoutRoutines = core.routines.sortedBy { it.sortOrder },
@@ -213,11 +234,16 @@ class SoftHotterViewModel(
             mimiThreads = mimiSlice.threads,
             quranProgress = quran
         )
+
         evaluateAndSyncAchievements(data)
         DataUiState.Ready(data) as DataUiState
     }.flowOn(Dispatchers.Default).catch { error ->
-        val fsErr = generateSequence(error) { it.cause }.filterIsInstance<FirebaseFirestoreException>().firstOrNull()
+        val fsErr = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+
         if (fsErr == null && error is CancellationException) throw error
+
         val root = fsErr ?: error
         Log.w(TAG, "Error observing app data", root)
         emit(DataUiState.Error(root.message ?: "Unable to load your journal right now."))
@@ -246,21 +272,27 @@ class SoftHotterViewModel(
     }
 
     private var lastEvaluatedKey = ""
+
     private fun evaluateAndSyncAchievements(data: SoftHotterAppData) {
         val today = LocalDate.now()
+
         val summary = ChallengeStatsCalculator.calculateChallengeProgress(
             data.profile, today, data.habitLogs, data.workoutLogs,
             data.salahLogs, data.selfCareLogs, data.studyLogs, data.journalEntries
         )
+
         val candidates = ChallengeStatsCalculator.evaluateAchievements(
             summary, data.habitLogs, data.workoutLogs, data.salahLogs,
             data.libraryItems, data.portfolioProjects, data.auraItems, data.journalEntries
         )
+
         val existingKeys = data.achievements.map { it.badgeKey }.toSet()
         val newlyUnlocked = candidates.filter { it.unlocked && it.badgeKey !in existingKeys }
         val key = newlyUnlocked.joinToString(",") { it.badgeKey }
+
         if (newlyUnlocked.isNotEmpty() && key != lastEvaluatedKey) {
             lastEvaluatedKey = key
+
             viewModelScope.launch {
                 newlyUnlocked.forEach { badge ->
                     repo.upsertById(
@@ -280,7 +312,11 @@ class SoftHotterViewModel(
     }
 
     // --- Profile & Settings ---
-    fun updateProfileAndReschedule(context: Context, updated: UserProfile, msg: String? = "Settings saved") {
+    fun updateProfileAndReschedule(
+        context: Context,
+        updated: UserProfile,
+        msg: String? = "Settings saved"
+    ) {
         launchMutation(msg) {
             val map = mapOf(
                 "displayName" to updated.displayName.take(80).ifBlank { "Hannah" },
@@ -316,18 +352,30 @@ class SoftHotterViewModel(
                 "studyDaysPerWeek" to updated.studyDaysPerWeek.coerceIn(1, 7),
                 "mimiTone" to updated.mimiTone
             )
+
             val res = repo.updateProfile(uid, map)
+
             if (res.isSuccess) {
                 SalahAlarmScheduler.saveAndSchedule(context.applicationContext, updated)
             }
+
             res
         }
     }
 
     // --- Habits ---
-    fun saveHabit(existingId: String?, title: String, description: String, category: String, frequency: String, reminderTime: String, sortOrder: Int) {
+    fun saveHabit(
+        existingId: String?,
+        title: String,
+        description: String,
+        category: String,
+        frequency: String,
+        reminderTime: String,
+        sortOrder: Int
+    ) {
         val cleanTitle = title.trim().take(120)
         if (cleanTitle.isBlank()) return
+
         val map = mapOf(
             "title" to cleanTitle,
             "description" to description.trim().take(400),
@@ -337,21 +385,28 @@ class SoftHotterViewModel(
             "sortOrder" to sortOrder,
             "active" to true
         )
+
         launchMutation("Habit saved") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "habits", map)
             else repo.updateDoc(uid, "habits", existingId, map)
         }
     }
 
-    fun deleteHabit(habitId: String) = launchMutation("Habit removed") { repo.deleteDoc(uid, "habits", habitId) }
+    fun deleteHabit(habitId: String) =
+        launchMutation("Habit removed") { repo.deleteDoc(uid, "habits", habitId) }
 
     fun toggleHabitForDate(habitId: String, date: LocalDate, currentlyCompleted: Boolean) {
         val dateStr = date.toString()
         val docId = "${dateStr}_${habitId}"
+
         launchMutation {
             repo.upsertById(
                 uid, "habitLogs", docId,
-                fullFields = mapOf("date" to dateStr, "habitId" to habitId, "completed" to !currentlyCompleted),
+                fullFields = mapOf(
+                    "date" to dateStr,
+                    "habitId" to habitId,
+                    "completed" to !currentlyCompleted
+                ),
                 partialUpdates = mapOf("completed" to !currentlyCompleted)
             )
         }
@@ -370,6 +425,7 @@ class SoftHotterViewModel(
     ) {
         val cleanTitle = title.trim().take(120)
         if (cleanTitle.isBlank()) return
+
         val map = mapOf(
             "code" to code.trim().take(20),
             "title" to cleanTitle,
@@ -379,26 +435,45 @@ class SoftHotterViewModel(
             "exercisesJson" to SeedDefaults.encodeExercises(exercises),
             "sortOrder" to sortOrder
         )
+
         launchMutation("Workout updated") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "workoutRoutines", map)
             else repo.updateDoc(uid, "workoutRoutines", existingId, map)
         }
     }
 
-    fun deleteWorkoutRoutine(id: String) = launchMutation("Routine deleted") { repo.deleteDoc(uid, "workoutRoutines", id) }
+    fun deleteWorkoutRoutine(id: String) =
+        launchMutation("Routine deleted") { repo.deleteDoc(uid, "workoutRoutines", id) }
 
     fun updateWorkoutScheduleDay(dayOfWeek: Int, routineId: String, label: String, restDay: Boolean) {
         val docId = "day_$dayOfWeek"
+
         launchMutation("Schedule updated") {
             repo.upsertById(
                 uid, "workoutSchedule", docId,
-                fullFields = mapOf("dayOfWeek" to dayOfWeek, "routineId" to routineId, "label" to label.take(100), "restDay" to restDay),
-                partialUpdates = mapOf("routineId" to routineId, "label" to label.take(100), "restDay" to restDay)
+                fullFields = mapOf(
+                    "dayOfWeek" to dayOfWeek,
+                    "routineId" to routineId,
+                    "label" to label.take(100),
+                    "restDay" to restDay
+                ),
+                partialUpdates = mapOf(
+                    "routineId" to routineId,
+                    "label" to label.take(100),
+                    "restDay" to restDay
+                )
             )
         }
     }
 
-    fun logWorkoutSession(date: LocalDate, routineId: String, routineTitle: String, durationMinutes: Int, energyLevel: String, notes: String) {
+    fun logWorkoutSession(
+        date: LocalDate,
+        routineId: String,
+        routineTitle: String,
+        durationMinutes: Int,
+        energyLevel: String,
+        notes: String
+    ) {
         launchMutation("Workout logged! Great consistency.") {
             repo.createDoc(
                 uid, "workoutLogs", mapOf(
@@ -414,7 +489,8 @@ class SoftHotterViewModel(
         }
     }
 
-    fun deleteWorkoutLog(id: String) = launchMutation { repo.deleteDoc(uid, "workoutLogs", id) }
+    fun deleteWorkoutLog(id: String) =
+        launchMutation { repo.deleteDoc(uid, "workoutLogs", id) }
 
     // --- Self-Care ---
     fun saveSelfCareItem(
@@ -430,6 +506,7 @@ class SoftHotterViewModel(
     ) {
         val cleanTitle = title.trim().take(140)
         if (cleanTitle.isBlank()) return
+
         val map = mapOf(
             "subsection" to subsection,
             "itemType" to itemType,
@@ -440,21 +517,28 @@ class SoftHotterViewModel(
             "notes" to notes.take(1000),
             "sortOrder" to sortOrder
         )
+
         launchMutation("Saved to Self-Care") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "selfCareItems", map)
             else repo.updateDoc(uid, "selfCareItems", existingId, map)
         }
     }
 
-    fun deleteSelfCareItem(id: String) = launchMutation("Removed") { repo.deleteDoc(uid, "selfCareItems", id) }
+    fun deleteSelfCareItem(id: String) =
+        launchMutation("Removed") { repo.deleteDoc(uid, "selfCareItems", id) }
 
     fun toggleSelfCareForDate(itemId: String, date: LocalDate, currentlyCompleted: Boolean) {
         val dateStr = date.toString()
         val docId = "${dateStr}_${itemId}"
+
         launchMutation {
             repo.upsertById(
                 uid, "selfCareLogs", docId,
-                fullFields = mapOf("date" to dateStr, "itemId" to itemId, "completed" to !currentlyCompleted),
+                fullFields = mapOf(
+                    "date" to dateStr,
+                    "itemId" to itemId,
+                    "completed" to !currentlyCompleted
+                ),
                 partialUpdates = mapOf("completed" to !currentlyCompleted)
             )
         }
@@ -464,6 +548,7 @@ class SoftHotterViewModel(
     fun toggleSalah(date: LocalDate, currentLog: SalahLog?, prayerKey: String) {
         val dateStr = date.toString()
         val base = currentLog ?: SalahLog(date = dateStr)
+
         val updated = when (prayerKey) {
             "fajr" -> base.copy(fajr = !base.fajr)
             "dhuhr" -> base.copy(dhuhr = !base.dhuhr)
@@ -472,6 +557,7 @@ class SoftHotterViewModel(
             "isha" -> base.copy(isha = !base.isha)
             else -> base
         }
+
         launchMutation {
             repo.upsertById(
                 uid, "salahLogs", dateStr,
@@ -494,11 +580,18 @@ class SoftHotterViewModel(
         }
     }
 
-    fun incrementZikr(date: LocalDate, category: String, zikrId: String, currentCount: Int, targetCount: Int) {
+    fun incrementZikr(
+        date: LocalDate,
+        category: String,
+        zikrId: String,
+        currentCount: Int,
+        targetCount: Int
+    ) {
         val dateStr = date.toString()
         val next = (currentCount + 1).coerceAtMost(targetCount)
         val done = next >= targetCount
         val docId = "${dateStr}_${zikrId}"
+
         launchMutation {
             repo.upsertById(
                 uid, "azkarLogs", docId,
@@ -521,6 +614,7 @@ class SoftHotterViewModel(
     fun resetZikr(date: LocalDate, category: String, zikrId: String, targetCount: Int) {
         val dateStr = date.toString()
         val docId = "${dateStr}_${zikrId}"
+
         launchMutation {
             repo.upsertById(
                 uid, "azkarLogs", docId,
@@ -532,7 +626,10 @@ class SoftHotterViewModel(
                     "targetCount" to targetCount,
                     "completed" to false
                 ),
-                partialUpdates = mapOf("currentCount" to 0, "completed" to false)
+                partialUpdates = mapOf(
+                    "currentCount" to 0,
+                    "completed" to false
+                )
             )
         }
     }
@@ -546,11 +643,14 @@ class SoftHotterViewModel(
         val nextTotal = (current.totalPagesRead + actualDelta).coerceIn(0, 100000)
         val wasGoalReached = prevToday >= goal
         val isGoalReached = nextToday >= goal
-        val nextDays = (current.completedDaysCount + when {
-            !wasGoalReached && isGoalReached -> 1
-            wasGoalReached && !isGoalReached -> -1
-            else -> 0
-        }).coerceIn(0, 10000)
+
+        val nextDays = (
+            current.completedDaysCount + when {
+                !wasGoalReached && isGoalReached -> 1
+                wasGoalReached && !isGoalReached -> -1
+                else -> 0
+            }
+        ).coerceIn(0, 10000)
 
         saveQuranProgress(
             current.copy(
@@ -575,15 +675,23 @@ class SoftHotterViewModel(
             "completedDaysCount" to updated.completedDaysCount.coerceIn(0, 10000),
             "notes" to updated.notes.trim().take(1000)
         )
+
         launchMutation("Quran progress saved") {
             repo.upsertById(uid, "quranProgress", "tracker", payload, payload)
         }
     }
 
     // --- Weekly Planner ---
-    fun addPlannerTask(weekStartDate: String, dayIndex: Int, title: String, priority: Boolean = false, source: String = "manual") {
+    fun addPlannerTask(
+        weekStartDate: String,
+        dayIndex: Int,
+        title: String,
+        priority: Boolean = false,
+        source: String = "manual"
+    ) {
         val clean = title.trim().take(240)
         if (clean.isBlank()) return
+
         launchMutation {
             repo.createDoc(
                 uid, "plannerTasks", mapOf(
@@ -602,6 +710,7 @@ class SoftHotterViewModel(
     fun updatePlannerTask(taskId: String, title: String, completed: Boolean, priority: Boolean) {
         val clean = title.trim().take(240)
         if (clean.isBlank()) return
+
         launchMutation {
             repo.updateDoc(
                 uid, "plannerTasks", taskId, mapOf(
@@ -613,13 +722,17 @@ class SoftHotterViewModel(
         }
     }
 
-    fun deletePlannerTask(taskId: String) = launchMutation { repo.deleteDoc(uid, "plannerTasks", taskId) }
+    fun deletePlannerTask(taskId: String) =
+        launchMutation { repo.deleteDoc(uid, "plannerTasks", taskId) }
 
     fun saveWeekNote(weekStartDate: String, content: String) {
         launchMutation {
             repo.upsertById(
                 uid, "weekNotes", weekStartDate,
-                fullFields = mapOf("weekStartDate" to weekStartDate, "content" to content.take(5000)),
+                fullFields = mapOf(
+                    "weekStartDate" to weekStartDate,
+                    "content" to content.take(5000)
+                ),
                 partialUpdates = mapOf("content" to content.take(5000))
             )
         }
@@ -645,13 +758,15 @@ class SoftHotterViewModel(
             "improvements" to entry.improvements.take(1500),
             "nextMonthGoals" to entry.nextMonthGoals.take(1500)
         )
+
         launchMutation("Journal entry saved") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "journalEntries", map)
             else repo.updateDoc(uid, "journalEntries", existingId, map)
         }
     }
 
-    fun deleteJournalEntry(id: String) = launchMutation("Entry deleted") { repo.deleteDoc(uid, "journalEntries", id) }
+    fun deleteJournalEntry(id: String) =
+        launchMutation("Entry deleted") { repo.deleteDoc(uid, "journalEntries", id) }
 
     // --- Weekly Reset ---
     fun saveWeeklyReset(reset: WeeklyReset) {
@@ -674,6 +789,7 @@ class SoftHotterViewModel(
             "mimiSuggestion" to reset.mimiSuggestion.take(4000),
             "syncedToPlanner" to reset.syncedToPlanner
         )
+
         launchMutation("Weekly Reset saved") {
             repo.upsertById(uid, "weeklyResets", reset.weekStartDate, map, map)
         }
@@ -682,16 +798,25 @@ class SoftHotterViewModel(
     fun syncWeeklyResetToPlanner(reset: WeeklyReset, existingTasks: List<PlannerTask>) {
         launchMutation {
             repo.syncWeeklyResetToPlanner(uid, reset, existingTasks).map { added ->
-                _toastMessage.value = if (added > 0) "Added $added priority items to Weekly Planner" else "All priorities already in Weekly Planner"
+                _toastMessage.value = if (added > 0) {
+                    "Added $added priority items to Weekly Planner"
+                } else {
+                    "All priorities already in Weekly Planner"
+                }
                 added
             }
         }
     }
 
     // --- Quick Capture ---
-    fun addQuickCapture(content: String, captureType: String, suggestedDestination: String = "General Notes") {
+    fun addQuickCapture(
+        content: String,
+        captureType: String,
+        suggestedDestination: String = "General Notes"
+    ) {
         val clean = content.trim().take(2000)
         if (clean.isBlank()) return
+
         launchMutation("Saved to Quick Capture") {
             repo.createDoc(
                 uid, "quickCaptures", mapOf(
@@ -707,7 +832,10 @@ class SoftHotterViewModel(
 
     fun updateQuickCaptureSuggestion(id: String, destination: String) {
         launchMutation {
-            repo.updateDoc(uid, "quickCaptures", id, mapOf("suggestedDestination" to destination.take(60)))
+            repo.updateDoc(
+                uid, "quickCaptures", id,
+                mapOf("suggestedDestination" to destination.take(60))
+            )
         }
     }
 
@@ -717,12 +845,14 @@ class SoftHotterViewModel(
         }
     }
 
-    fun deleteQuickCapture(id: String) = launchMutation { repo.deleteDoc(uid, "quickCaptures", id) }
+    fun deleteQuickCapture(id: String) =
+        launchMutation { repo.deleteDoc(uid, "quickCaptures", id) }
 
     // --- Vision Board ---
     fun saveVisionItem(existingId: String?, item: VisionItem) {
         val cleanTitle = item.title.trim().take(180)
         if (cleanTitle.isBlank()) return
+
         val map = mapOf(
             "category" to item.category.take(60),
             "itemType" to item.itemType,
@@ -730,18 +860,21 @@ class SoftHotterViewModel(
             "body" to item.body.take(1000),
             "imageUri" to item.imageUri.take(600)
         )
+
         launchMutation("Saved to Vision Board") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "visionItems", map)
             else repo.updateDoc(uid, "visionItems", existingId, map)
         }
     }
 
-    fun deleteVisionItem(id: String) = launchMutation { repo.deleteDoc(uid, "visionItems", id) }
+    fun deleteVisionItem(id: String) =
+        launchMutation { repo.deleteDoc(uid, "visionItems", id) }
 
     // --- Personal Library ---
     fun saveLibraryItem(existingId: String?, item: LibraryItem) {
         val cleanTitle = item.title.trim().take(200)
         if (cleanTitle.isBlank()) return
+
         val map = mapOf(
             "kind" to item.kind,
             "status" to item.status,
@@ -755,18 +888,27 @@ class SoftHotterViewModel(
             "notes" to item.notes.take(4000),
             "review" to item.review.take(2000)
         )
+
         launchMutation("Library updated") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "libraryItems", map)
             else repo.updateDoc(uid, "libraryItems", existingId, map)
         }
     }
 
-    fun deleteLibraryItem(id: String) = launchMutation { repo.deleteDoc(uid, "libraryItems", id) }
+    fun deleteLibraryItem(id: String) =
+        launchMutation { repo.deleteDoc(uid, "libraryItems", id) }
 
     // --- Money Tracker (Personal Only) ---
-    fun addMoneyTransaction(kind: String, amount: Double, category: String, note: String, date: String) {
+    fun addMoneyTransaction(
+        kind: String,
+        amount: Double,
+        category: String,
+        note: String,
+        date: String
+    ) {
         if (amount < 0) return
         val monthKey = date.take(7)
+
         launchMutation("Transaction saved") {
             repo.createDoc(
                 uid, "moneyTransactions", mapOf(
@@ -782,11 +924,20 @@ class SoftHotterViewModel(
         }
     }
 
-    fun deleteMoneyTransaction(id: String) = launchMutation { repo.deleteDoc(uid, "moneyTransactions", id) }
+    fun deleteMoneyTransaction(id: String) =
+        launchMutation { repo.deleteDoc(uid, "moneyTransactions", id) }
 
-    fun saveSavingsGoal(existingId: String?, title: String, target: Double, current: Double, monthlyBudget: Double, deadline: String) {
+    fun saveSavingsGoal(
+        existingId: String?,
+        title: String,
+        target: Double,
+        current: Double,
+        monthlyBudget: Double,
+        deadline: String
+    ) {
         val cleanTitle = title.trim().take(120)
         if (cleanTitle.isBlank()) return
+
         val map = mapOf(
             "title" to cleanTitle,
             "targetAmount" to target.coerceAtLeast(0.0),
@@ -795,18 +946,21 @@ class SoftHotterViewModel(
             "currency" to "EGP",
             "deadline" to deadline.take(30)
         )
+
         launchMutation("Savings goal saved") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "savingsGoals", map)
             else repo.updateDoc(uid, "savingsGoals", existingId, map)
         }
     }
 
-    fun deleteSavingsGoal(id: String) = launchMutation { repo.deleteDoc(uid, "savingsGoals", id) }
+    fun deleteSavingsGoal(id: String) =
+        launchMutation { repo.deleteDoc(uid, "savingsGoals", id) }
 
     // --- AI Studio ---
     fun saveStudyTopic(existingId: String?, topic: StudyTopic) {
         val cleanTitle = topic.title.trim().take(160)
         if (cleanTitle.isBlank()) return
+
         val map = mapOf(
             "stageNumber" to topic.stageNumber.coerceIn(1, 20),
             "stageTitle" to topic.stageTitle.take(120),
@@ -820,16 +974,19 @@ class SoftHotterViewModel(
             "completed" to topic.completed,
             "sortOrder" to topic.sortOrder
         )
+
         launchMutation("Study topic saved") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "studyTopics", map)
             else repo.updateDoc(uid, "studyTopics", existingId, map)
         }
     }
 
-    fun deleteStudyTopic(id: String) = launchMutation { repo.deleteDoc(uid, "studyTopics", id) }
+    fun deleteStudyTopic(id: String) =
+        launchMutation { repo.deleteDoc(uid, "studyTopics", id) }
 
     fun logStudySession(date: LocalDate, topicTitle: String, hours: Double, notes: String) {
         if (topicTitle.isBlank() || hours <= 0.0) return
+
         launchMutation("Study session logged") {
             repo.createDoc(
                 uid, "studyLogs", mapOf(
@@ -845,6 +1002,7 @@ class SoftHotterViewModel(
     fun savePortfolioProject(existingId: String?, project: PortfolioProject) {
         val cleanName = project.name.trim().take(140)
         if (cleanName.isBlank()) return
+
         val map = mapOf(
             "name" to cleanName,
             "description" to project.description.take(1500),
@@ -858,13 +1016,15 @@ class SoftHotterViewModel(
             "demoLink" to project.demoLink.take(400),
             "notes" to project.notes.take(3000)
         )
+
         launchMutation("Project saved") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "portfolioProjects", map)
             else repo.updateDoc(uid, "portfolioProjects", existingId, map)
         }
     }
 
-    fun deletePortfolioProject(id: String) = launchMutation { repo.deleteDoc(uid, "portfolioProjects", id) }
+    fun deletePortfolioProject(id: String) =
+        launchMutation { repo.deleteDoc(uid, "portfolioProjects", id) }
 
     fun saveCareerMilestone(existingId: String?, m: CareerMilestone) {
         val map = mapOf(
@@ -874,6 +1034,7 @@ class SoftHotterViewModel(
             "completed" to m.completed,
             "sortOrder" to m.sortOrder
         )
+
         launchMutation("Milestone saved") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "careerMilestones", map)
             else repo.updateDoc(uid, "careerMilestones", existingId, map)
@@ -884,6 +1045,7 @@ class SoftHotterViewModel(
     fun saveAuraItem(existingId: String?, item: AuraItem) {
         val cleanTitle = item.title.trim().take(180)
         if (cleanTitle.isBlank()) return
+
         val map = mapOf(
             "section" to item.section,
             "validationStage" to item.validationStage,
@@ -893,13 +1055,15 @@ class SoftHotterViewModel(
             "requiresApproval" to item.requiresApproval,
             "approvedByHuman" to item.approvedByHuman
         )
+
         launchMutation("Saved to AURA Lab") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "auraItems", map)
             else repo.updateDoc(uid, "auraItems", existingId, map)
         }
     }
 
-    fun deleteAuraItem(id: String) = launchMutation { repo.deleteDoc(uid, "auraItems", id) }
+    fun deleteAuraItem(id: String) =
+        launchMutation { repo.deleteDoc(uid, "auraItems", id) }
 
     fun saveAuraRoadmapItem(existingId: String?, item: AuraRoadmapItem) {
         val map = mapOf(
@@ -909,6 +1073,7 @@ class SoftHotterViewModel(
             "completed" to item.completed,
             "sortOrder" to item.sortOrder
         )
+
         launchMutation("AURA roadmap updated") {
             if (existingId.isNullOrBlank()) repo.createDoc(uid, "auraRoadmap", map)
             else repo.updateDoc(uid, "auraRoadmap", existingId, map)
@@ -917,6 +1082,7 @@ class SoftHotterViewModel(
 
     fun addAuraFinance(kind: String, amount: Double, description: String, date: String) {
         if (amount < 0 || description.isBlank()) return
+
         launchMutation("AURA finance logged") {
             repo.createDoc(
                 uid, "auraFinances", mapOf(
@@ -930,7 +1096,8 @@ class SoftHotterViewModel(
         }
     }
 
-    fun deleteAuraFinance(id: String) = launchMutation { repo.deleteDoc(uid, "auraFinances", id) }
+    fun deleteAuraFinance(id: String) =
+        launchMutation { repo.deleteDoc(uid, "auraFinances", id) }
 
     // --- Beyond 75 & Chapters ---
     fun completeCurrentChapterAndStartNext(
@@ -942,6 +1109,7 @@ class SoftHotterViewModel(
     ) {
         val today = LocalDate.now()
         val reflectionJson = org.json.JSONObject(reflectionAnswers).toString()
+
         launchMutation("Welcome to your new chapter!") {
             runCatching {
                 if (currentChapter != null && currentChapter.id.isNotBlank()) {
@@ -953,8 +1121,12 @@ class SoftHotterViewModel(
                         )
                     ).getOrThrow()
                 }
+
                 val newId = "chapter_${UUID.randomUUID().toString().take(8)}"
-                val nextEnd = if (newChallengeDurationDays != null) today.plusDays((newChallengeDurationDays - 1).toLong()).toString() else ""
+                val nextEnd = if (newChallengeDurationDays != null) {
+                    today.plusDays((newChallengeDurationDays - 1).toLong()).toString()
+                } else ""
+
                 repo.createDoc(
                     uid, "chapters", mapOf(
                         "title" to nextChapterTitle.take(140).ifBlank { "New Chapter" },
@@ -967,21 +1139,27 @@ class SoftHotterViewModel(
                     ),
                     customDocId = newId
                 ).getOrThrow()
+
                 val profileUpdates = mutableMapOf<String, Any?>("currentChapterId" to newId)
+
                 if (newChallengeDurationDays != null) {
                     profileUpdates["challengeName"] = nextChapterTitle.take(100)
                     profileUpdates["challengeStartDate"] = today.toString()
                     profileUpdates["challengeEndDate"] = nextEnd
                     profileUpdates["challengeDurationDays"] = newChallengeDurationDays
                 }
+
                 repo.updateProfile(uid, profileUpdates).getOrThrow()
             }
         }
     }
 
     // --- Backup & Restore ---
-    suspend fun exportBackupJson(): Result<String> = repo.exportAllUserDataAsJson(uid)
-    suspend fun restoreBackupJson(json: String): Result<Int> = repo.restoreUserDataFromJson(uid, json)
+    suspend fun exportBackupJson(): Result<String> =
+        repo.exportAllUserDataAsJson(uid)
+
+    suspend fun restoreBackupJson(json: String): Result<Int> =
+        repo.restoreUserDataFromJson(uid, json)
 
     private data class CoreSlice(
         val profile: UserProfile,
@@ -1023,6 +1201,13 @@ class SoftHotterViewModel(
         val auraItems: List<AuraItem>
     )
 
+    private data class UniversitySlice(
+        val profile: UniversityProfile,
+        val semesters: List<UniversitySemester>,
+        val subjects: List<UniversitySubject>,
+        val assessments: List<UniversityAssessment>
+    )
+
     private data class ArchiveSlice(
         val auraRoadmap: List<AuraRoadmapItem>,
         val auraFinances: List<AuraFinance>,
@@ -1040,10 +1225,12 @@ class SoftHotterViewModel(
         val career: CareerSlice,
         val archive: ArchiveSlice,
         val mimi: MimiDataSlice,
-        val quran: QuranProgress
+        val quran: QuranProgress,
+        val university: UniversitySlice
     )
 
     companion object {
         private const val TAG = "SoftHotterVM"
     }
 }
+```
