@@ -565,7 +565,6 @@ private fun GrowthDestinationCard(
                 tint = MaterialTheme.colorScheme.primary
             )
         }
-    }
 }
 
 `
