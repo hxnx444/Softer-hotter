@@ -25,10 +25,21 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Get SHA-1 fingerprint
+      - name: Generate debug keystore
         run: |
-          chmod +x gradlew
-          ./gradlew signingReport
+          mkdir -p "$HOME/.config/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.config/.android/debug.keystore" \
+            -storepass android \
+            -alias AndroidDebugKey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Get SHA-1 fingerprint
+        run: ./gradlew signingReport
 
       - name: Create Firebase configuration
         env:
