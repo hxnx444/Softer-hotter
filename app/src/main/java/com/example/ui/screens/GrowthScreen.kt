@@ -1,4 +1,4 @@
-```kotlin
+
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -600,4 +600,3 @@ fun MoreSpacesContent(
         }
     }
 }
-```
